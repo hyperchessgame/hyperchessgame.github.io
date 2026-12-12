@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hyper Chess</title>
-<meta name="claude:search" content="Hyper Chess is a chess game in the browser with a large green and cream board, player clocks, ten computer levels and four named computer opponents, plus pass-and-play for two people on one device, online play on two devices with a short game code, and a mode to watch two computers play. Every move is rated from Brilliant to Dumb move, with cartoon animations for forks, pins, skewers, a sniper bishop, a catapulting rook, a leaping knight, a crowned queen and a castling drawbridge. It plays like popular online chess sites and also has lessons on piece moves, openings, defenses, checkmates and tactics.">
+<meta name="claude:search" content="Hyper Chess is a chess game in the browser with a large green and cream board, player clocks, ten computer levels and four named computer opponents, plus pass-and-play for two people on one device, online play on two devices with a 2-digit game number, and a mode to watch two computers play. Every move is rated from Brilliant to Dumb move, with cartoon animations for forks, pins, skewers, a sniper bishop, a catapulting rook, a leaping knight, a crowned queen and a castling drawbridge. It plays like popular online chess sites and also has lessons on piece moves, openings, defenses, checkmates and tactics.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffd60a'/%3E%3Cpath d='M0 32h32v32H14A14 14 0 0 1 0 50zM32 0h18a14 14 0 0 1 14 14v18H32z' fill='%23f0bf00'/%3E%3Cpath d='M37 7 19 36h12l-5 21 20-31H34z' fill='%231c1a21'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;1,800&display=swap">
 <style>
@@ -668,7 +668,7 @@ function endCheck(){
  if(t){GM.over=t;stopClock()}return!!t}
 async function finish(t){olResult(t);GM.over=t;stopClock();GM.token++;GM.busy=false;GM.anim=false;saveGame();renderPlay();await wrapUp();showOver();renderPlay()}
 function showOver(){const o=$('#over');if(!GM.over||view!=='play'){o.hidden=true;return}o.hidden=false;
- o.innerHTML='<div class="card"><h2>'+esc(GM.over.title)+'</h2><p>'+esc(GM.over.text)+'</p>'+progressHTML()+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri" data-a="review">Review game</button>'+(GM.cfg&&GM.cfg.mode==='online'?'<button class="btn" data-a="olrematch">'+(OL.S&&OL.S.rematch?'Play the rematch':'Rematch')+'</button>':'<button class="btn" data-a="again">Play again</button>')+'<button class="btn" data-a="setup">New game</button><button class="btn" data-a="look">See the board</button></div></div>'}
+ o.innerHTML='<div class="card"><h2>'+esc(GM.over.title)+'</h2><p>'+esc(GM.over.text)+'</p>'+progressHTML()+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri" data-a="review">Review game</button>'+(GM.cfg&&GM.cfg.mode==='online'?'<button class="btn" data-a="olrematch"'+(OL.S&&OL.S.rematch===GM.cfg.me?' disabled':'')+'>'+(OL.S&&OL.S.rematch?(OL.S.rematch===GM.cfg.me?'Rematch asked':'Play the rematch'):'Rematch')+'</button>':'<button class="btn" data-a="again">Play again</button>')+'<button class="btn" data-a="setup">New game</button><button class="btn" data-a="look">See the board</button></div></div>'}
 $('#over').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='pftry')pfAct('pftry');else if(a==='olrematch')olAct('olrematch');else if(a==='review')startReview();else if(a==='again')startGame(GM.cfg);else if(a==='setup'){GM.phase='setup';$('#over').hidden=true;renderPlay()}else $('#over').hidden=true});
 function saveGame(){if(GM.cfg&&GM.cfg.mode==='online')return;if(!GM.cfg||GM.cfg.mode==='watch'||GM.over||!GM.list.length){store.del('game');return}
  const c=GM.clock;store.set('game',{cfg:GM.cfg,list:GM.list.map(x=>({san:x.san,color:x.color,to:x.to,rating:x.rating,from:x.from,why:x.why,bm:x.bm,bsc:x.bsc,psc:x.psc})),clock:c?{w:clockLeft(c,'w'),b:clockLeft(c,'b')}:null})}
@@ -781,10 +781,11 @@ function playAct(a,ds){
 /* ===== online play on two devices ===== */
 // Inside Claude the game state lives in the page's own storage. Anywhere else (for example GitHub Pages)
 // the two devices link straight to each other with PeerJS's free broker, found by a short game code.
-const OL_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',OL_PREFIX='hyperchessgame-',PEERJS_SRC='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const OL_PREFIX='hyperchessgame-',PEERJS_SRC='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 const OL={S:null,code:null,me:null,role:null,tr:null,link:'idle',msg:null,busy:false,applying:false,rmGo:false,dev:store.get('dev',null)};
 if(!OL.dev){OL.dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);store.set('dev',OL.dev)}
-function olCode(){let s='';for(let i=0;i<5;i++)s+=OL_ABC[Math.floor(Math.random()*OL_ABC.length)];return s}
+function olCode(skip){let c;for(let i=0;i<200;i++){c=String(10+Math.floor(Math.random()*90));if(!skip||skip.indexOf(c)<0)return c}return c}
+const olGid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const olClone=o=>JSON.parse(JSON.stringify(o));
 const olName=()=>curPF().name||'Player';
 function olSeat(S){if(!S)return null;if(S.w&&S.w.dev===OL.dev)return'w';if(S.b&&S.b.dev===OL.dev)return'b';return null}
@@ -812,7 +813,8 @@ function dbTransport(db,code){const ref=db.doc('games/'+code);let unsub=null,q=P
   send(S){next=S;q=q.then(()=>{if(!next)return;const s=next;next=null;return ref.set(s)}).catch(e=>{OL.msg=e&&e.code==='invalid_argument'?'This account can only view this page, so it cannot send moves. The owner can share it with you as a Contributor.':'A move did not send. Check your connection.';renderPlay()})},
   close(){clearTimeout(timer);if(unsub)unsub();unsub=null}};
  return tr}
-async function dbCreate(db,S){for(let i=0;i<6;i++){const code=i?olCode():S.code;const snap=await db.doc('games/'+code).get();if(!snap.exists){S.code=code;await db.doc('games/'+code).set(S);return code}}throw new Error('codes')}
+async function dbCreate(db,S){const tried=[];for(let i=0;i<40;i++){const code=i?olCode(tried):S.code;tried.push(code);const snap=await db.doc('games/'+code).get();const d=snap.exists?snap.data():null;
+ if(!d||d.result||Date.now()-(d.at||0)>864e5){S.code=code;await db.doc('games/'+code).set(S);return code}}throw new Error('codes')}
 async function dbJoin(db,code){const snap=await db.doc('games/'+code).get();if(!snap.exists)return{err:'nocode'};const S=olClone(snap.data());
  let seat=olSeat(S);if(!seat){seat=!S.w?'w':!S.b?'b':null;if(!seat)return{err:'full'};S[seat]={dev:OL.dev,name:olName()};S.seq=(S.seq||0)+1;await db.doc('games/'+code).set(S)}
  return{S:S}}
@@ -824,11 +826,12 @@ function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=fa
   send(S){if(conn&&conn.open)try{conn.send({t:'state',S:S})}catch(e){}},
   close(){dead=true;clearTimeout(retry);try{if(peer)peer.destroy()}catch(e){}peer=null;conn=null}};
  function wire(c){c.on('data',d=>{if(dead||!d||typeof d!=='object')return;
-   if(d.t==='hello'&&role==='host'){const S=OL.S;if(!S)return;let seat=S.w&&S.w.dev===d.dev?'w':S.b&&S.b.dev===d.dev?'b':null;
+   if(d.t==='hello'&&role==='host'){const S=OL.S;if(!S)return;if(d.S&&d.S.gid&&S.gid&&d.S.gid!==S.gid){try{c.send({t:'nogame'})}catch(e){}return}let seat=S.w&&S.w.dev===d.dev?'w':S.b&&S.b.dev===d.dev?'b':null;
     if(!seat){seat=!S.w?'w':!S.b?'b':null;if(!seat){try{c.send({t:'full'})}catch(e){}return}
      olChange(s=>{s[seat]={dev:String(d.dev).slice(0,40),name:String(d.name||'Player').slice(0,20)}},true)}
     conn=c;if(d.S&&d.S.code===code)olRecv(d.S);OL.link='connected';OL.msg=null;try{c.send({t:'state',S:OL.S})}catch(e){};olApply();renderPlay();return}
    if(d.t==='full'){olFail('That game already has two players.');return}
+   if(d.t==='nogame'){olFail('That game has ended, and its number is in use by another game now.');return}
    if(d.t==='state'&&d.S){if(c!==conn)return;olRecv(d.S);if(OL.link!=='connected')olSetLink('connected',null)}});
   c.on('close',()=>{if(dead||c!==conn)return;conn=null;olSetLink('lost',role==='host'?'The other player left. They can come back with the same code.':'Lost the other device. Trying again…');if(role!=='host')again(3000)});
   c.on('error',()=>{})}
@@ -841,9 +844,9 @@ function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=fa
   peer.on('connection',c=>{if(dead||role!=='host')return;if(conn&&conn!==c){try{conn.close()}catch(e){}}conn=c;wire(c)});
   peer.on('disconnected',()=>{if(!dead)again(2000)});
   peer.on('error',e=>{if(dead)return;const t=e&&e.type;
-   if(t==='peer-unavailable'){tries++;if(tries>=3&&!OL.S){olFail('No open game has that code. Check the code, and keep the game open on the other device.');return}
+   if(t==='peer-unavailable'){tries++;if(OL.auto||(tries>=3&&!OL.S)){olFail('No game found with number '+code+'. Check the number, and keep the game open on the other device.');return}
     olSetLink('lost',OL.S?'The other device is not there right now. Trying again…':'Looking for that game…');again(4000);return}
-   if(t==='unavailable-id'){if(!OL.S){olFail('That code is busy. Make a new game.');return}olSetLink('lost','Reconnecting…');again(6000);return}
+   if(t==='unavailable-id'){if(OL.fresh&&OL.S&&!(OL.S.w&&OL.S.b)){olRecode();return}if(!OL.S){olFail('That number is busy. Make a new game.');return}olSetLink('lost','Reconnecting…');again(6000);return}
    if(t==='browser-incompatible'){olFail('This browser cannot play online.');return}
    olSetLink('lost','Cannot reach the online service right now. Trying again…');again(5000)})}
  return tr}
@@ -853,17 +856,17 @@ function olRecv(S){if(!S||typeof S!=='object'||!Array.isArray(S.moves)||typeof S
  const L=OL.S;if(L&&L.code===S.code&&!(S.seq>L.seq||(S.seq===L.seq&&S.moves.length>L.moves.length)))return;
  if(OL.code&&S.code!==OL.code)return;
  OL.S=olClone(S);olSave();
- if(OL.auto){if(olSeat(OL.S)){OL.auto=false;OL.msg=null;olRebuild()}return}
+ if(OL.auto){if(olSeat(OL.S)){OL.auto=false;clearTimeout(OL.joinTimer);OL.msg=null;olRebuild()}return}
  olApply()}
-function olChange(fn,quiet){if(!OL.S)return;const S=olClone(OL.S);fn(S);S.seq=(OL.S.seq||0)+1;OL.S=S;olSave();if(OL.tr)OL.tr.send(S);if(!quiet)olApply()}
-function olCfg(S){const me=olSeat(S);return{mode:'online',code:S.code,me:me,time:S.time,pid:curPF().id,player:olName()}}
+function olChange(fn,quiet){if(OL.S&&OL.S.w&&OL.S.b)OL.fresh=false;if(!OL.S)return;const S=olClone(OL.S);fn(S);S.seq=(OL.S.seq||0)+1;OL.S=S;olSave();if(OL.tr)OL.tr.send(S);if(!quiet)olApply()}
+function olCfg(S){const me=olSeat(S);return{mode:'online',code:S.code,gid:S.gid,me:me,time:S.time,pid:curPF().id,player:olName()}}
 function olOpp(S,me){const o=S&&S[other(me)];return o?o.name:'Waiting for a player'}
 function olRebuild(){const S=OL.S;if(!S)return;const me=olSeat(S);if(!me)return;OL.me=me;OL.applying=true;
  startGame(olCfg(S),S.moves.length?{list:S.moves.map(x=>({san:x})),clock:S.clock}:null);OL.applying=false;
  const c=GM.clock;if(c&&S.clock&&S.moves.length&&c.run)c.t=performance.now()-Math.max(0,Math.min(864e5,Date.now()-(S.at||Date.now())));
  GM.drawOffer=S.drawOffer||null;if(S.result&&!GM.over&&GM.list.length===S.moves.length)finish(Object.assign({},S.result,{remote:true}));else renderPlay()}
 function olApply(){const S=OL.S;if(!S||!GM.cfg||GM.cfg.mode!=='online'||GM.cfg.code!==S.code)return;
- const me=olSeat(S);if(me&&GM.cfg.me!==me){OL.me=me;olRebuild();return}
+ const me=olSeat(S);if(me&&(GM.cfg.me!==me||GM.cfg.gid!==S.gid)){OL.me=me;olRebuild();return}
  const o=other(GM.cfg.me);if(GM.sides&&GM.sides[o])GM.sides[o].name=olOpp(S,GM.cfg.me);
  if(view!=='play'||GM.phase!=='game'){renderPlay();return}
  if(GM.anim)return; // commit calls nextTurn, which comes back here
@@ -880,8 +883,15 @@ function olApply(){const S=OL.S;if(!S||!GM.cfg||GM.cfg.mode!=='online'||GM.cfg.c
 function olMyMove(m){if(OL.applying||!GM.cfg||GM.cfg.mode!=='online'||m.color!==GM.cfg.me)return;const c=GM.clock;
  olChange(S=>{S.moves.push(m.san);S.clock=c?{w:Math.round(c.w),b:Math.round(c.b)}:null;S.at=Date.now();S.drawOffer=null},true)}
 function olResult(t){if(!GM.cfg||GM.cfg.mode!=='online'||t.remote||!OL.S||OL.S.result)return;olChange(S=>{S.result={title:t.title,text:t.text,winner:t.winner||null}},true)}
-function olFail(msg){if(OL.tr)OL.tr.close();OL.tr=null;OL.busy=false;OL.auto=false;OL.link='idle';OL.msg=msg;if(GM.cfg&&GM.cfg.mode==='online'&&GM.phase==='game'&&!(OL.S&&OL.S.w&&OL.S.b)){GM.token++;stopClock();GM.phase='setup';GM.cfg=null}OL.S=null;store.del('online');renderPlay()}
-function olClose(){if(OL.tr){const t=OL.tr;OL.tr=null;setTimeout(()=>t.close(),1500)}}
+function olFail(msg){clearTimeout(OL.joinTimer);if(OL.tr)OL.tr.close();OL.tr=null;OL.busy=false;OL.auto=false;OL.link='idle';OL.msg=msg;if(GM.cfg&&GM.cfg.mode==='online'&&GM.phase==='game'&&!(OL.S&&OL.S.w&&OL.S.b)){GM.token++;stopClock();GM.phase='setup';GM.cfg=null}OL.S=null;const st=store.get('online',null);if(st&&st.code===OL.code)store.del('online');OL.code=null;renderPlay()}
+function olRecode(){const S=OL.S;OL.tried=(OL.tried||[]);OL.tried.push(S.code);if(OL.tried.length>40){olFail('Every game number is busy right now. Try again in a minute.');return}
+ const c=olCode(OL.tried);olClose(true);const st=store.get('online',null);if(st&&st.code===S.code)store.del('online');S.code=c;olKind().then(async K=>{await olStart(K,c,'host');olSave();olRebuild()})}
+function olClose(now){if(OL.tr){const t=OL.tr;OL.tr=null;if(now)t.close();else setTimeout(()=>t.close(),1500)}}
+function olCancel(){clearTimeout(OL.joinTimer);const waiting=GM.cfg&&GM.cfg.mode==='online'&&GM.phase==='game'&&!(OL.S&&OL.S.w&&OL.S.b);
+ olClose(true);const st=store.get('online',null);if(waiting&&st&&st.code===OL.code)store.del('online');
+ OL.auto=false;OL.busy=false;OL.msg=null;OL.link='idle';OL.code=null;OL.S=null;
+ if(waiting){GM.token++;stopClock();GM.phase='setup';GM.cfg=null;$('#over').hidden=true;ui.marks=[];paint()}
+ renderPlay()}
 
 async function olStart(kindInfo,code,role){olClose();OL.code=code;OL.role=role;OL.link='connecting';
  if(kindInfo.kind==='db'){OL.tr=dbTransport(kindInfo.db,code);OL.tr.start();return}
@@ -889,48 +899,51 @@ async function olStart(kindInfo,code,role){olClose();OL.code=code;OL.role=role;O
  OL.tr=p2pTransport(Peer,code,role);OL.tr.start()}
 async function olNew(color,time){if(OL.busy)return;OL.busy=true;OL.msg='Making a game…';renderPlay();
  const K=await olKind();const mine=color==='r'?(Math.random()<.5?'w':'b'):color;
- const S={v:1,code:olCode(),time:time,w:null,b:null,moves:[],clock:null,at:Date.now(),drawOffer:null,result:null,rematch:null,seq:1};S[mine]={dev:OL.dev,name:olName()};
+ const S={v:1,gid:olGid(),code:olCode(),time:time,w:null,b:null,moves:[],clock:null,at:Date.now(),drawOffer:null,result:null,rematch:null,seq:1};S[mine]={dev:OL.dev,name:olName()};
  try{if(K.kind==='db')await dbCreate(K.db,S)}catch(e){olFail('Could not make a game. Check your connection and try again.');return}
- OL.S=S;olSave();OL.busy=false;OL.msg=null;await olStart(K,S.code,'host');olRebuild()}
-async function olJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(OL.busy)return;
- if(code.length!==5){OL.msg='Type the 5-letter code from the other device.';renderPlay();return}
+ OL.S=S;OL.fresh=true;OL.tried=[];olSave();OL.busy=false;OL.msg=null;await olStart(K,S.code,'host');olRebuild()}
+async function olJoin(code){code=String(code||'').replace(/[^0-9]/g,'');if(OL.busy||OL.auto)return;
+ OL.lastCode=code;if(code.length!==2){OL.msg='Type the 2-digit game number from the other device.';renderPlay();return}
  if(OL.S&&OL.S.code===code&&olSeat(OL.S)){olBack();return}
  OL.busy=true;OL.msg='Joining game '+code+'…';renderPlay();const K=await olKind();
  if(K.kind==='db'){let r;try{r=await dbJoin(K.db,code)}catch(e){r={err:'net'}}
-  if(r.err){olFail(r.err==='nocode'?'No game has that code. Check it and try again.':r.err==='full'?'That game already has two players.':'Could not reach the game. Check your connection.');return}
+  if(r.err){olFail(r.err==='nocode'?'No game found with number '+code+'. Check the number and try again.':r.err==='full'?'That game already has two players.':'Could not reach the game. Check your connection.');return}
   OL.S=r.S;olSave();OL.busy=false;OL.msg=null;await olStart(K,code,'join');olRebuild();return}
- OL.S=null;OL.busy=false;OL.auto=true;await olStart(K,code,'join');
+ OL.S=null;OL.busy=false;OL.auto=true;OL.msg='Looking for game '+code+'…';clearTimeout(OL.joinTimer);
+ OL.joinTimer=setTimeout(()=>{if(OL.auto&&OL.code===code)olFail('No game found with number '+code+'. Check the number, and keep the game open on the other device.')},10000);
+ renderPlay();await olStart(K,code,'join');
  // the game screen opens once the other device answers
 }
 function olBack(){const st=store.get('online',null);if(!st||!st.S)return;OL.S=st.S;
  if(OL.tr&&OL.code===st.code){olRebuild();return}
  OL.msg=null;olKind().then(K=>{olStart(K,st.code,st.role);olRebuild()})}
 function olForget(){olClose();OL.S=null;OL.code=null;OL.link='idle';OL.msg=null;store.del('online');renderPlay()}
-function olRematch(){const S=OL.S;if(!S)return;if(S.rematch){const c=S.rematch;olClose();OL.S=null;OL.code=null;olJoin(c);return}
- const code=olCode();olChange(s=>{s.rematch=code},true);const mine=other(GM.cfg.me),time=S.time;
- setTimeout(async()=>{olClose();const K=await olKind();const N={v:1,code:code,time:time,w:null,b:null,moves:[],clock:null,at:Date.now(),drawOffer:null,result:null,rematch:null,seq:1};N[mine]={dev:OL.dev,name:olName()};
-  try{if(K.kind==='db')await dbCreate(K.db,N)}catch(e){olFail('Could not make the rematch. Try again.');return}
-  OL.S=N;olSave();await olStart(K,N.code,'host');olRebuild()},600)}
+function olRematch(){const S=OL.S;if(!S||!GM.cfg||GM.cfg.mode!=='online'||!GM.over)return;const me=GM.cfg.me;
+ if(S.rematch&&S.rematch!==me){olChange(s=>{const w=s.w,b=s.b;Object.assign(s,{gid:olGid(),w:b,b:w,moves:[],clock:null,at:Date.now(),drawOffer:null,result:null,rematch:null})});return}
+ if(!S.rematch)olChange(s=>{s.rematch=me})}
 function olAct(a){
  if(a==='olnew'){olNew(prefs.color,prefs.time);return}
  if(a==='oljoin'){const i=$('#olCode');olJoin(i?i.value:'');return}
  if(a==='olback'){olBack();return}
  if(a==='olforget'){olForget();return}
+ if(a==='olcancel'){olCancel();return}
  if(a==='olrematch'){$('#over').hidden=true;olRematch();return}}
-function onlineSetup(){let h='<p class="muted small" style="margin:0">Play on two devices. One of you makes a game and gets a code. The other picks Play online, types the code and joins.</p><p class="small" style="margin:0">You play as <b>'+esc(olName())+'</b>. You can change your name in the player card above.</p>';
- h+='<div class="stack"><h3>Make a game</h3><div><h3 class="small muted" style="margin:0 0 6px">You play</h3>'+seg('color',[['w','White'],['b','Black'],['r','Random']],prefs.color)+'</div>'+timeSel()+'<button class="btn pri" data-act="olnew"'+(OL.busy?' disabled':'')+'>Make a game code</button></div>';
- h+='<div class="stack"><h3>Join a game</h3><div class="row" style="flex-wrap:nowrap"><input id="olCode" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="5" placeholder="Code" aria-label="Game code" style="text-transform:uppercase;letter-spacing:.2em;font-size:20px;max-width:160px"><button class="btn pri" data-act="oljoin"'+(OL.busy?' disabled':'')+'>Join game</button></div></div>';
- if(OL.msg)h+='<div class="note">'+esc(OL.msg)+'</div>';
+function onlineSetup(){let h='<p class="muted small" style="margin:0">Play on two devices. One of you makes a game and gets a 2-digit number. The other picks Play online, types the number and joins.</p><p class="small" style="margin:0">You play as <b>'+esc(olName())+'</b>. You can change your name in the player card above.</p>';
+ h+='<div class="stack"><h3>Make a game</h3><div><h3 class="small muted" style="margin:0 0 6px">You play</h3>'+seg('color',[['w','White'],['b','Black'],['r','Random']],prefs.color)+'</div>'+timeSel()+'<button class="btn pri" data-act="olnew"'+(OL.busy||OL.auto?' disabled':'')+'>Make a game number</button></div>';
+ h+='<div class="stack"><h3>Join a game</h3><div class="row" style="flex-wrap:nowrap"><input id="olCode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="2" placeholder="00" aria-label="Game number" value="'+esc(OL.lastCode||'')+'" style="letter-spacing:.2em;font-size:24px;max-width:110px;text-align:center"><button class="btn pri" data-act="oljoin"'+(OL.busy||OL.auto?' disabled':'')+'>Join game</button></div></div>';
+ if(OL.msg)h+='<div class="note">'+esc(OL.msg)+(OL.busy||OL.auto?'<div class="row" style="margin-top:8px"><button class="btn" data-act="olcancel">Cancel</button></div>':'')+'</div>';
  return h}
 function onlineWaitingCard(){const st=store.get('online',null);if(!st||!st.S||st.S.result)return'';const me=olSeat(st.S);if(!me)return'';
- return'<div class="card"><h2>Your online game is waiting</h2><p class="muted">Code '+esc(st.S.code)+' · You vs '+esc(olOpp(st.S,me))+' · '+st.S.moves.length+' moves played</p><div class="row"><button class="btn pri" data-act="olback">Go back to it</button><button class="btn" data-act="olforget">Leave it</button></div></div>'}
+ return'<div class="card"><h2>Your online game is waiting</h2><p class="muted">Game '+esc(st.S.code)+' · You vs '+esc(olOpp(st.S,me))+' · '+st.S.moves.length+' moves played</p><div class="row"><button class="btn pri" data-act="olback">Go back to it</button><button class="btn" data-act="olforget">Leave it</button></div></div>'}
 function onlineGameCard(){const S=OL.S;if(!S)return'';const both=S.w&&S.b;let s;
- if(!both)s='Give this code to the other player. They pick Play online, type it and join.';
+ if(!both)s='Tell the other player this number. They pick Play online, type it and join.';
  else if(OL.link==='connected')s='Connected to '+esc(olOpp(S,GM.cfg.me))+'.';
  else s=esc(OL.msg||'Connecting…');
- let h='<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h3 style="margin:0">Online game</h3><p class="small muted" style="margin:4px 0 0">'+s+'</p></div><div class="olcode" aria-label="Game code">'+esc(S.code)+'</div></div>';
+ let h='<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h3 style="margin:0">Online game</h3><p class="small muted" style="margin:4px 0 0">'+s+'</p></div><div class="olcode" aria-label="Game number">'+esc(S.code)+'</div></div>';
  if(OL.msg&&OL.link==='connected')h+='<div class="note" style="margin-top:10px">'+esc(OL.msg)+'</div>';
- if(GM.over&&S.rematch)h+='<div class="row" style="margin-top:10px"><button class="btn pri" data-act="olrematch">Play the rematch</button></div>';
+ if(!both)h+='<div class="row" style="margin-top:10px"><button class="btn" data-act="olcancel">Cancel this game</button></div>';
+ if(GM.over&&S.rematch&&S.rematch!==GM.cfg.me)h+='<p class="small" style="margin:10px 0 0"><b>'+esc(olOpp(S,GM.cfg.me))+' wants a rematch.</b></p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="olrematch">Play the rematch</button></div>';
+ else if(GM.over&&S.rematch===GM.cfg.me)h+='<p class="small muted" style="margin:10px 0 0">Waiting for '+esc(olOpp(S,GM.cfg.me))+' to accept the rematch.</p>';
  return h+'</div>'}
 
 const playCtl={enabled:()=>view==='play'&&GM.phase==='game'&&!GM.over&&!GM.busy&&!GM.anim&&GM.sides[G.turn()].type==='human'&&$('#promo').hidden&&(GM.cfg.mode!=='online'||!!(OL.S&&OL.S.w&&OL.S.b)),can:p=>p.color===G.turn(),move:m=>commit(m),promo:true};

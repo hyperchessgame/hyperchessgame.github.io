@@ -8,7 +8,7 @@ Hyper Chess is an original chess game by Keith and Tate. It runs in any web brow
 
 - **Play the computer:** ten levels and four computer opponents, each with its own style.
 - **Two players:** pass and play on one device.
-- **Play online:** play on two devices. One player makes a game and gets a five-letter code, and the other types the code in to join. Moves, clocks, draw offers, resigning and rematches all sync.
+- **Play online:** play on two devices. One player makes a game and gets a 2-digit game number, and the other types the number in to join. Moves, clocks, draw offers, resigning and rematches all sync.
 - **Watch computers:** two computer players face off.
 - **Move ratings:** every move is rated, from Brilliant to Dumb move, with cartoon animations for forks, pins, skewers and more.
 - **Game review:** step through a finished game with accuracy for each side and the better move shown.
@@ -17,7 +17,7 @@ Hyper Chess is an original chess game by Keith and Tate. It runs in any web brow
 
 ## How online play connects
 
-On this site the two devices link straight to each other using the free PeerJS service to find each other by the game code. There is no account and no sign-in. Nothing about a game is stored on a server.
+On this site the two devices link straight to each other using the free PeerJS service to find each other by the game number. There is no account and no sign-in. Nothing about a game is stored on a server.
 
 ## Running it yourself
 
@@ -31,6 +31,7 @@ Everything is in `index.html`. Open it in a browser, or serve the folder with an
 
 ## Versions
 
+- **1.2.1:** a 2-digit game number, Cancel while joining or waiting, a quick message for a wrong number, and rematches on the same number
 - **1.2:** online play on two devices with a game code
 - **1.1:** castling by moving the king onto its rook, game review, a Level 1 best-move star, player profiles and level badges
 - **1.0:** the first version
