@@ -2,7 +2,7 @@
 
 Hyper Chess is an original chess game by Keith and Tate. It runs in any web browser on a phone, tablet or computer.
 
-**Play it:** https://hyperchessgame.github.io/hyperchessgame/
+**Play it:** open this repository's GitHub Pages site in any browser.
 
 ## What's in it
 
