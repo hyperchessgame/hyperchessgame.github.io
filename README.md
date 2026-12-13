@@ -6,6 +6,7 @@ Hyper Chess is an original chess game by Keith and Tate. It runs in any web brow
 
 ## What's in it
 
+- **Made for phones:** the buttons you need sit right under the board, and dark mode is on by default.
 - **Play the computer:** ten levels and four computer opponents, each with its own style.
 - **Two players:** pass and play on one device.
 - **Play online:** play on two devices. One player makes a game and gets a 2-digit game number, and the other types the number in to join. Moves, clocks, draw offers, resigning and rematches all sync.
@@ -31,6 +32,7 @@ Everything is in `index.html`. Open it in a browser, or serve the folder with an
 
 ## Versions
 
+- **1.2.2:** built for phones: game buttons right under the board, a one-line header with a small sound icon, dark mode by default (Light or Match phone in Settings), simpler game-mode tiles, review shows the better move and the played move together, draw by repetition always caught, a steady clock, and captured pieces on one line
 - **1.2.1:** a 2-digit game number, Cancel while joining or waiting, a quick message for a wrong number, and rematches on the same number
 - **1.2:** online play on two devices with a game code
 - **1.1:** castling by moving the king onto its rook, game review, a Level 1 best-move star, player profiles and level badges

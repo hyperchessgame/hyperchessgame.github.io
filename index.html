@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18171d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Hyper Chess</title>
 <meta name="claude:search" content="Hyper Chess is a chess game in the browser with a large green and cream board, player clocks, ten computer levels and four named computer opponents, plus pass-and-play for two people on one device, online play on two devices with a 2-digit game number, and a mode to watch two computers play. Every move is rated from Brilliant to Dumb move, with cartoon animations for forks, pins, skewers, a sniper bishop, a catapulting rook, a leaping knight, a crowned queen and a castling drawbridge. It plays like popular online chess sites and also has lessons on piece moves, openings, defenses, checkmates and tactics.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffd60a'/%3E%3Cpath d='M0 32h32v32H14A14 14 0 0 1 0 50zM32 0h18a14 14 0 0 1 14 14v18H32z' fill='%23f0bf00'/%3E%3Cpath d='M37 7 19 36h12l-5 21 20-31H34z' fill='%231c1a21'/%3E%3C/svg%3E">
@@ -17,7 +20,8 @@ body[data-board=wood]{--lt:#f0d9b5;--dk:#b58863}
 body[data-board=purple]{--lt:#ebe4f3;--dk:#8b6fb0}
 body[data-board=ice]{--lt:#e9f1f7;--dk:#6f93b3}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,select,input,[role=button]{touch-action:manipulation}
 button,select,input{font:inherit;color:inherit}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
@@ -37,28 +41,36 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #load small{display:block;margin-top:14px;color:#aca7b7;font-size:14px}
 @keyframes fill{to{width:85%}}
 @media (prefers-reduced-motion:no-preference){#load .logo .bolt{animation:zap 1.4s ease-in-out infinite}@keyframes zap{0%,70%,100%{opacity:1}75%{opacity:.25}80%{opacity:1}85%{opacity:.4}}}
-/* header */
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,calc((100% - 1240px)/2 + 16px));background:var(--panel);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand svg{width:38px;height:38px}
-.brand b{font:italic 800 26px/1 Rubik,sans-serif}
-nav{display:flex;gap:6px}
-nav button,.snd{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px}
-nav button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+/* header: one compact row on a phone */
+header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right),calc((100% - 1240px)/2 + 16px)) 8px max(12px,env(safe-area-inset-left),calc((100% - 1240px)/2 + 16px));background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font:italic 800 24px/1 Rubik,sans-serif;white-space:nowrap}
+nav{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+nav button{min-height:38px;padding:0 14px;border-radius:9px;border:0;background:transparent;font-weight:500;cursor:pointer;color:var(--muted)}
+nav button[aria-current=true]{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.snd{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;opacity:.8}
 .snd svg{width:20px;height:20px}
+.snd[aria-pressed=true]{color:var(--ink);opacity:1}
+@media(max-width:420px){.brand b{font-size:19px}.brand svg{width:30px;height:30px}nav button{padding:0 11px;font-size:15px}}
+@media(max-width:340px){.brand b{display:none}}
 /* layout */
-main{max-width:1240px;margin:0 auto;padding:14px 16px 48px;display:grid;grid-template-columns:minmax(0,640px) minmax(0,390px);gap:22px;justify-content:center;align-items:start}
+main{max-width:1240px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,640px) minmax(0,390px);gap:22px;justify-content:center;align-items:start}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}}
-.bcol{display:flex;flex-direction:column;gap:8px;width:100%;max-width:min(640px,max(330px,calc(100vh - 175px)));justify-self:center}
+.bcol{display:flex;flex-direction:column;gap:8px;width:100%;max-width:min(640px,max(330px,calc(100vh - 240px)));max-width:min(640px,max(330px,calc(100dvh - 240px)));justify-self:center}
+@media(max-width:940px){body.setup .bcol{display:none}}
 .pbar{display:flex;align-items:center;gap:10px;min-height:46px}
 body.learn .pbar{display:none}
 .av{flex:none;width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-size:26px;line-height:1;color:#fff;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",sans-serif}
-.who{display:flex;flex-direction:column;line-height:1.25}
+.who{display:flex;flex-direction:column;line-height:1.25;flex:0 1 auto;min-width:0}
+.who b,.who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who b{font-weight:700}
 .who span{font-size:13px;color:var(--muted)}
-.caps{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",sans-serif;font-size:17px;color:var(--muted);letter-spacing:-2px}
-.caps em{font:500 13px Rubik,sans-serif;letter-spacing:0;font-style:normal;margin-left:6px}
-.clock{margin-left:auto;font:700 24px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;padding:9px 14px;border-radius:8px;background:var(--panel2);color:var(--muted);min-width:104px;text-align:right}
+.caps{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",sans-serif;font-size:17px;line-height:1;color:var(--muted)}
+.caps .cp{display:inline-flex;align-items:baseline;flex:none}
+.caps sub{font:600 11px/1 Rubik,sans-serif;vertical-align:baseline;margin-left:1px}
+.caps em{font:500 13px Rubik,sans-serif;font-style:normal;margin-left:3px;flex:none}
+.clock{flex:none;margin-left:auto;font:700 24px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;padding:9px 14px;border-radius:8px;background:var(--panel2);color:var(--muted);min-width:104px;text-align:right}
 .clock.on{background:var(--ink);color:var(--bg)}
 .clock.low.on{background:#d62f3a;color:#fff}
 /* board */
@@ -165,6 +177,47 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 .bigsign{position:absolute;left:50%;top:50%;width:64%;aspect-ratio:1;margin:-32% 0 0 -32%;border-radius:50%;display:grid;place-items:center;font:800 26cqw/1 Rubik,sans-serif;color:#fff;box-shadow:0 0 0 2cqw rgba(255,255,255,.35)}
 .banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:italic 800 10cqw/1 Rubik,sans-serif;color:#ffd60a;text-shadow:0 4px 0 #1c1a21,0 0 18px rgba(0,0,0,.5);white-space:nowrap}
 .pow{font:italic 800 4.2cqw/1 Rubik,sans-serif;color:#ff3b30;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff;white-space:nowrap}
+/* buttons right under the board, in thumb reach */
+.acts{display:flex;flex-direction:column;gap:6px}
+.acts:empty,body.learn .acts{display:none}
+.abar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.ab{min-height:56px;padding:5px 2px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:500;line-height:1.1;text-align:center}
+.ab svg{width:22px;height:22px;flex:none}
+.ab.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.ab.warn{color:var(--pink)}
+.ab.arm{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
+.ab[aria-expanded=true]{background:var(--panel2);border-color:var(--muted)}
+.ab:disabled{opacity:.38;cursor:default}
+.abar.more .ab{min-height:46px;flex-direction:row;gap:6px;background:var(--panel2)}
+.abar.more .ab svg{width:18px;height:18px}
+/* game modes */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mode{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;min-height:64px}
+.mode[aria-pressed=true]{border:2px solid var(--acc);padding:9px 11px;background:light-dark(#fff6cc,#39320f)}
+.mode i{font-style:normal;font-size:26px;line-height:1;width:30px;text-align:center;flex:none;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",sans-serif}
+.mode b{display:block;line-height:1.2}.mode span{display:block;font-size:12.5px;color:var(--muted);line-height:1.25}
+.startbtn{min-height:56px;font-size:18px;width:100%}
+.pfrow{display:flex;gap:10px;align-items:center}
+.pfrow .who{margin-right:auto}
+details.card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);min-height:28px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";font-size:14px}
+details.card[open]>summary::after{content:"▴"}
+details.card[open]>summary{margin-bottom:10px}
+.ver{font-size:12px;color:var(--muted);text-align:center;margin:4px 0 0}
+/* phone sizes */
+@media(max-width:600px){
+ main{padding:10px max(10px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:12px}
+ .bcol{gap:6px}
+ .pbar{min-height:40px;gap:8px}
+ .pbar .av{width:34px;height:34px;font-size:22px}
+ .who b{font-size:15px}.who span{font-size:12px}
+ .caps{font-size:15px}
+ .clock{font-size:21px;padding:7px 10px;min-width:82px}
+ .card{padding:14px;border-radius:12px}
+ .side{gap:10px}
+ .opps{gap:6px}
+}
 </style>
 </head>
 <body data-board="green">
@@ -197,6 +250,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
    <div id="over" hidden></div>
   </div>
   <div class="pbar" id="pBot"></div>
+  <div class="acts" id="acts"></div>
  </div>
  <div class="side" id="side"></div>
 </main>
@@ -250,9 +304,15 @@ const RATE={
 
 /* ===== saved preferences (this browser only) ===== */
 const store={get(k,d){try{const v=localStorage.getItem('hyperchess.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hyperchess.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('hyperchess.'+k)}catch(e){}}};
-const prefs=Object.assign({sound:false,board:'green',anim:'all',alerts:true,flipEach:true,mode:'cpu',color:'w',opp:0,level:3,time:'10',p1:'Player 1',p2:'Player 2',wOpp:1,wLvl:6,bOpp:0,bLvl:6},store.get('prefs',{}));
+const VERSION='1.2.2';
+const prefs=Object.assign({theme:'dark',sound:false,board:'green',anim:'all',alerts:true,flipEach:true,mode:'cpu',color:'w',opp:0,level:3,time:'10',p1:'Player 1',p2:'Player 2',wOpp:1,wLvl:6,bOpp:0,bLvl:6},store.get('prefs',{}));
 const savePrefs=()=>store.set('prefs',prefs);
 document.body.dataset.board=prefs.board;
+// dark is the default; 'auto' follows the phone's own setting
+function applyTheme(){const r=document.documentElement,t=prefs.theme==='light'||prefs.theme==='dark'?prefs.theme:null;if(t)r.dataset.theme=t;else delete r.dataset.theme;
+ let dark=t==='dark';if(!t){try{dark=matchMedia('(prefers-color-scheme: dark)').matches}catch(e){}}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dark?'#18171d':'#ffffff')}
+applyTheme();
 
 /* ===== sound: every sound is made right here with Web Audio ===== */
 let AC=null,master=null,noiseBuf=null;
@@ -292,9 +352,10 @@ const SND={
   [2,9,18,25].forEach(s=>chord.forEach(f=>tone(f*2,t0+s*st,.11,{type:'square',lp:2600,vol:.035})));
   const end=t0+32*st;kick(end);hiss(end,1,.5,4000);chord.forEach(f=>tone(f,end,1.1,{type:'sawtooth',lp:1800,lpTo:500,vol:.06}))}
 };
-function sndIcon(){const b=$('#sndBtn');b.setAttribute('aria-pressed',String(prefs.sound));
- b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>'+(prefs.sound?'<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>'+(prefs.sound?'Sound on':'Sound off')}
-$('#sndBtn').onclick=()=>{prefs.sound=!prefs.sound;savePrefs();sndIcon();if(prefs.sound)SND.chime()};
+const SNDSVG=on=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>'+(on?'<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>';
+function sndIcon(){const b=$('#sndBtn');b.setAttribute('aria-pressed',String(prefs.sound));b.setAttribute('aria-label',prefs.sound?'Sound is on. Tap to turn it off':'Sound is off. Tap to turn it on');b.title=prefs.sound?'Sound on':'Sound off';b.innerHTML=SNDSVG(prefs.sound)}
+function setSound(on){prefs.sound=!!on;savePrefs();sndIcon();if(prefs.sound)SND.chime()}
+$('#sndBtn').onclick=()=>{setSound(!prefs.sound);if(typeof renderActions==='function'&&view==='play')renderActions()};
 sndIcon();
 
 if(typeof Chess==='undefined'){ $('#loadMsg').textContent='The chess rules could not load. Check your connection and reload the page.'; throw new Error('chess.js missing'); }
@@ -472,6 +533,13 @@ function styleBonus(o,m,g,ply){const s=o.style,early=ply<20;let v=0;const chk=m.
  if(s==='Trickster'){if(m.piece==='n')v+=20;if(chk)v+=25}
  return v}
 const posKey=f=>f.split(' ').slice(0,4).join(' ');
+// A position repeats when the same pieces stand on the same squares with the same side to move and the same castling rights.
+// The en passant square only counts when an en passant capture is really possible (chess.js always counts it, which can miss a repeat).
+function repKey(c){const f=c.fen().split(' ');let ep=f[3];if(ep!=='-'&&!c.moves({verbose:true}).some(m=>m.flags.indexOf('e')>=0))ep='-';return f[0]+' '+f[1]+' '+f[2]+' '+ep}
+const repMemo={key:'',n:1};
+function repCount(g){g=g||G;const h=g.history({verbose:true}),sig=h.length+':'+h.map(m=>m.san).join(' ');if(repMemo.key===sig)return repMemo.n;
+ const c=new Chess(),cnt={};let k=repKey(c);cnt[k]=1;for(const m of h){c.move({from:m.from,to:m.to,promotion:m.promotion});k=repKey(c);cnt[k]=(cnt[k]||0)+1}
+ repMemo.key=sig;repMemo.n=cnt[k];return cnt[k]}
 function pickMove(g,level,opp){const L=LEVELS[level-1],o=OPPONENTS[opp];const ms=g.moves({verbose:true});if(!ms.length)return null;
  if(Math.random()<L.random)return ms[Math.floor(Math.random()*ms.length)];
  const seen=new Set(),h=new Chess(),hist=g.history();seen.add(posKey(h.fen()));for(const x of hist){h.move(x);seen.add(posKey(h.fen()))}
@@ -619,7 +687,7 @@ function buildSides(cfg){
  return{w:{type:'cpu',opp:cfg.wOpp,level:cfg.wLvl},b:{type:'cpu',opp:cfg.bOpp,level:cfg.bLvl}}}
 function flipFor(cfg){return cfg?(cfg.mode==='cpu'?cfg.human==='b':cfg.mode==='online'?cfg.me==='b':(cfg.mode==='pass'&&prefs.flipEach?G.turn()==='b':false)):false}
 function startGame(cfg,resume){
- GM.token++;memo.clear();GM.cfg=cfg;GM.sides=buildSides(cfg);GM.g=new Chess();G=GM.g;GM.list=[];GM.over=null;GM.busy=false;GM.anim=false;GM.coach=null;GM.alert=null;GM.drawOffer=null;GM.resignArm=false;GM.paused=false;GM.phase='game';GM.msg=null;GM.recorded=false;GM.progress=null;
+ moreOpen=false;GM.token++;memo.clear();GM.cfg=cfg;GM.sides=buildSides(cfg);GM.g=new Chess();G=GM.g;GM.list=[];GM.over=null;GM.busy=false;GM.anim=false;GM.coach=null;GM.alert=null;GM.drawOffer=null;GM.resignArm=false;GM.paused=false;GM.phase='game';GM.msg=null;GM.recorded=false;GM.progress=null;
  const tc=TIMES.find(t=>t[0]===cfg.time)||TIMES[3];GM.clock=tc[2]?{w:tc[2]*1000,b:tc[2]*1000,inc:tc[3]*1000,run:null,t:0}:null;
  if(resume){for(const x of resume.list){const m=G.move(x.san);if(!m)break;GM.list.push(x)}if(GM.clock&&resume.clock){GM.clock.w=resume.clock.w;GM.clock.b=resume.clock.b;if(G.history().length)GM.clock.run=G.turn();GM.clock.t=performance.now()}
   const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null}else ui.last=null;
@@ -663,8 +731,8 @@ function endCheck(){
  if(G.in_checkmate())t={title:'Checkmate!',text:sideName(other(G.turn()))+' wins with '+colorName(other(G.turn()))+'.',winner:other(G.turn())};
  else if(G.in_stalemate())t={title:'Stalemate',text:'No legal moves and no check, so it is a draw.'};
  else if(G.insufficient_material())t={title:'Draw',text:'Neither side has enough pieces left to checkmate.'};
- else if(G.in_threefold_repetition())t={title:'Draw',text:'The same position came up three times.'};
- else if(G.in_draw())t={title:'Draw',text:'Fifty moves passed with no capture or pawn move.'};
+ else if(repCount(G)>=3)t={title:'Draw by repetition',text:'The same position came up three times, so the game is a draw.'};
+ else if(+G.fen().split(' ')[4]>=100)t={title:'Draw',text:'Fifty moves passed with no capture or pawn move.'};
  if(t){GM.over=t;stopClock()}return!!t}
 async function finish(t){olResult(t);GM.over=t;stopClock();GM.token++;GM.busy=false;GM.anim=false;saveGame();renderPlay();await wrapUp();showOver();renderPlay()}
 function showOver(){const o=$('#over');if(!GM.over||view!=='play'){o.hidden=true;return}o.hidden=false;
@@ -673,7 +741,8 @@ $('#over').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
 function saveGame(){if(GM.cfg&&GM.cfg.mode==='online')return;if(!GM.cfg||GM.cfg.mode==='watch'||GM.over||!GM.list.length){store.del('game');return}
  const c=GM.clock;store.set('game',{cfg:GM.cfg,list:GM.list.map(x=>({san:x.san,color:x.color,to:x.to,rating:x.rating,from:x.from,why:x.why,bm:x.bm,bsc:x.bsc,psc:x.psc})),clock:c?{w:clockLeft(c,'w'),b:clockLeft(c,'b')}:null})}
 setInterval(()=>{const c=GM.clock;if(!c||view!=='play'||GM.phase!=='game')return;
- for(const s of['w','b']){const el=document.getElementById('clk-'+s);if(el){const v=clockLeft(c,s);el.textContent=fmt(v);el.classList.toggle('on',c.run===s&&!GM.over);el.classList.toggle('low',v<20000)}}
+ for(const s of['w','b']){const el=document.getElementById('clk-'+s);if(el){const v=clockLeft(c,s),t=fmt(v);if(el.textContent!==t)el.textContent=t;const on=c.run===s&&!GM.over,low=v<20000;if(el.classList.contains('on')!==on)el.classList.toggle('on',on);if(el.classList.contains('low')!==low)el.classList.toggle('low',low);
+  const bar=el.closest('.pbar');if(bar)bar.__h=null}}
  if(c.run&&!GM.over&&!GM.paused&&clockLeft(c,c.run)<=0){const lose=c.run;c[lose]=0;c.run=null;
   finish({title:'Time is up',text:sideName(other(lose))+' wins on time.',winner:other(lose)})}},100);
 function fmt(ms){ms=Math.max(0,ms);if(ms<20000)return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+Math.floor(ms/100)%10;const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -684,27 +753,39 @@ function pbar(c){
  const o=s.type==='cpu'?OPPONENTS[s.opp]:null;
  const av='<div class="av" style="background:'+(o?o.color:(c==='w'?'#c9c4b8':'#3a3742'))+'">'+(o?o.glyph:(c==='w'?'♔':'♚'))+'︎</div>';
  const sub=o?'Level '+s.level+' · '+o.style:colorName(c);
- const caps='<span class="caps">'+mine.map(t=>GL[t]+'︎').join('')+(d>0?'<em>+'+d+'</em>':'')+'</span>';
- const clk=GM.clock?'<div class="clock" id="clk-'+c+'">'+fmt(clockLeft(GM.clock,c))+'</div>':'';
+ // captured pieces: one glyph per kind with a count, so the row never wraps on a phone
+ const cnt={};mine.forEach(t=>cnt[t]=(cnt[t]||0)+1);
+ const caps='<span class="caps" aria-label="Captured: '+Object.keys(cnt).map(t=>cnt[t]+' '+NAME[t]+(cnt[t]>1?'s':'')).join(', ')+'">'+Object.keys(cnt).map(t=>'<span class="cp">'+GL[t]+'︎'+(cnt[t]>1?'<sub>'+cnt[t]+'</sub>':'')+'</span>').join('')+(d>0?'<em>+'+d+'</em>':'')+'</span>';
+ // the clock is drawn with its final classes so a redraw never flashes it
+ let clk='';if(GM.clock){const v=clockLeft(GM.clock,c),on=GM.clock.run===c&&!GM.over;clk='<div class="clock'+(on?' on':'')+(v<20000?' low':'')+'" id="clk-'+c+'">'+fmt(v)+'</div>'}
  return av+'<div class="who"><b>'+esc(sideName(c))+'</b><span>'+sub+'</span></div>'+caps+clk}
-function renderBars(){if(view!=='play'||GM.phase==='setup'){$('#pTop').innerHTML='';$('#pBot').innerHTML='';return}
- const bot=ui.flip?'b':'w';$('#pBot').innerHTML=pbar(bot);$('#pTop').innerHTML=pbar(other(bot))}
+function setHTML(el,h){if(el.__h!==h){el.innerHTML=h;el.__h=h}}
+function renderBars(){const pb=$('#pBot'),pt=$('#pTop');if(view!=='play'||GM.phase==='setup'){setHTML(pt,'');setHTML(pb,'');return}
+ const bot=ui.flip?'b':'w';setHTML(pb,pbar(bot));setHTML(pt,pbar(other(bot)))}
 const seg=(name,opts,cur)=>'<div class="seg">'+opts.map(o=>'<button data-set="'+name+'" data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+o[1]+'</button>').join('')+'</div>';
-function oppPick(name,cur){return'<div class="opps">'+OPPONENTS.map((o,i)=>'<button class="opp" data-set="'+name+'" data-v="'+i+'" aria-pressed="'+(i===+cur)+'"><div class="av" style="background:'+o.color+'">'+o.glyph+'︎</div><div><b>'+o.name+'</b><span>'+o.style+': '+o.desc+'</span></div></button>').join('')+'</div>'}
+function oppPick(name,cur){const sel=OPPONENTS[+cur]||OPPONENTS[0];return'<div class="opps">'+OPPONENTS.map((o,i)=>'<button class="opp" data-set="'+name+'" data-v="'+i+'" aria-pressed="'+(i===+cur)+'"><div class="av" style="background:'+o.color+'">'+o.glyph+'︎</div><div><b>'+o.name+'</b><span>'+o.style+'</span></div></button>').join('')+'</div><p class="lt-note" style="margin:6px 0 0">'+esc(sel.name)+': '+esc(sel.desc)+'</p>'}
+const MODES=[['cpu','♞','Computer','Play a bot'],['pass','♙','Two players','Share this phone'],['online','⇄','Online','Two phones'],['watch','◉','Watch','Bots play bots']];
+const modePick=cur=>'<div class="modes" role="group" aria-label="Game mode">'+MODES.map(m=>'<button class="mode" data-set="mode" data-v="'+m[0]+'" aria-pressed="'+(m[0]===cur)+'"><i aria-hidden="true">'+m[1]+'︎</i><div><b>'+m[2]+'</b><span>'+m[3]+'</span></div></button>').join('')+'</div>';
 function lvlPick(name,cur){return'<div class="lvls">'+LEVELS.map((_,i)=>'<button data-set="'+name+'" data-v="'+(i+1)+'" aria-pressed="'+(i+1===+cur)+'" aria-label="Level '+(i+1)+'">'+(i+1)+'</button>').join('')+'</div>'}
 const timeSel=()=>'<label class="f">Time per player<select data-sel="time">'+TIMES.map(t=>'<option value="'+t[0]+'"'+(t[0]===prefs.time?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></label>';
-function settingsCard(){return'<div class="card stack"><h3>Settings</h3><div class="grid2"><label class="f">Board<select data-sel="board">'+[['green','Green and cream'],['blue','Blue'],['wood','Wood'],['purple','Purple'],['ice','Ice']].map(o=>'<option value="'+o[0]+'"'+(o[0]===prefs.board?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
+let setOpen=false,pfOpen=false;
+function settingsCard(){return'<details class="card" id="setCard"'+(setOpen?' open':'')+'><summary>Settings</summary><div class="stack">'+
+ '<div><h3>Look</h3>'+seg('theme',[['dark','Dark'],['light','Light'],['auto','Match phone']],prefs.theme)+'</div>'+
+ '<div><h3>Sound</h3>'+seg('sound',[['on','On'],['off','Off']],prefs.sound?'on':'off')+'</div>'+
+ '<div class="grid2"><label class="f">Board<select data-sel="board">'+[['green','Green and cream'],['blue','Blue'],['wood','Wood'],['purple','Purple'],['ice','Ice']].map(o=>'<option value="'+o[0]+'"'+(o[0]===prefs.board?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
  '<label class="f">Animations<select data-sel="anim">'+[['all','Every move'],['big','Big moments only'],['off','Off']].map(o=>'<option value="'+o[0]+'"'+(o[0]===prefs.anim?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>'+
- '<label class="ck"><input type="checkbox" data-ck="alerts"'+(prefs.alerts?' checked':'')+'> Tell me when a fork, pin or skewer is there to play</label></div>'}
+ '<label class="ck"><input type="checkbox" data-ck="alerts"'+(prefs.alerts?' checked':'')+'> Tell me when a fork, pin or skewer is there to play</label><p class="ver">Hyper Chess '+VERSION+'</p></div></details>'}
 function renderSetup(){
- const saved=store.get('game',null);let h=profileCard()+onlineWaitingCard();
+ const sc=$('#setCard'),pc=$('#pfCard');if(sc)setOpen=sc.open;if(pc&&!pfEdit)pfOpen=pc.open;
+ const saved=store.get('game',null);let h='';
  if(saved)h+='<div class="card"><h2>Your game is waiting</h2><p class="muted">'+esc(saved.cfg.mode==='pass'?(saved.cfg.p1+' vs '+saved.cfg.p2):'You vs '+OPPONENTS[saved.cfg.opp].name+', Level '+saved.cfg.level)+' · '+saved.list.length+' moves played</p><div class="row"><button class="btn pri" data-act="resume">Resume game</button><button class="btn" data-act="discard">Start fresh</button></div></div>';
- h+='<div class="card stack"><h2>New game</h2>'+seg('mode',[['cpu','Play the computer'],['pass','Two players'],['online','Play online'],['watch','Watch computers']],prefs.mode);
+ h+=onlineWaitingCard();
+ h+='<div class="card stack"><h2 style="margin:0">New game</h2>'+modePick(prefs.mode);
  if(prefs.mode==='cpu')h+='<div><h3>Opponent</h3>'+oppPick('opp',prefs.opp)+'</div><div><h3>Level '+prefs.level+' of 10</h3>'+lvlPick('level',prefs.level)+'<p class="lt-note" style="margin-top:6px">'+(prefs.level!==curPF().level?esc(curPF().name)+'\'s level is '+curPF().level+'. You can pick any level. ':'')+(prefs.level===1?'At Level 1 a gold star marks the strongest move for the piece you pick. ':'')+(prefs.level<=5?'Undo is on at this level, to help you learn.':'No undo at Levels 6 to 10.')+'</p></div><div><h3>You play</h3>'+seg('color',[['w','White'],['b','Black'],['r','Random']],prefs.color)+'</div>'+timeSel();
- else if(prefs.mode==='pass')h+='<p class="muted small" style="margin:0">Two people share this device and take turns.</p><div class="grid2"><label class="f">White<input type="text" data-txt="p1" maxlength="20" value="'+esc(prefs.p1)+'"></label><label class="f">Black<input type="text" data-txt="p2" maxlength="20" value="'+esc(prefs.p2)+'"></label></div><label class="ck"><input type="checkbox" data-ck="flipEach"'+(prefs.flipEach?' checked':'')+'> Flip the board after each move</label>'+timeSel();
+ else if(prefs.mode==='pass')h+='<p class="muted small" style="margin:0">Two people share this phone and take turns.</p><div class="grid2"><label class="f">White<input type="text" data-txt="p1" maxlength="20" value="'+esc(prefs.p1)+'"></label><label class="f">Black<input type="text" data-txt="p2" maxlength="20" value="'+esc(prefs.p2)+'"></label></div><label class="ck"><input type="checkbox" data-ck="flipEach"'+(prefs.flipEach?' checked':'')+'> Flip the board after each move</label>'+timeSel();
  else if(prefs.mode==='online')h+=onlineSetup();
  else h+='<div><h3>White</h3>'+oppPick('wOpp',prefs.wOpp)+'<div style="margin-top:8px">'+lvlPick('wLvl',prefs.wLvl)+'</div></div><div><h3>Black</h3>'+oppPick('bOpp',prefs.bOpp)+'<div style="margin-top:8px">'+lvlPick('bLvl',prefs.bLvl)+'</div></div>'+timeSel();
- if(prefs.mode!=='online')h+='<button class="btn pri" data-act="start" style="min-height:52px;font-size:18px">Start game</button>';h+='</div>'+settingsCard();
+ if(prefs.mode!=='online')h+='<button class="btn pri startbtn" data-act="start">'+(prefs.mode==='watch'?'Start watching':'Start game')+'</button>';h+='</div>'+profileCard()+settingsCard();
  side.innerHTML=h}
 function rdot(k){const R=RATE[k];return R?'<span class="dot" style="background:'+R.col+'" title="'+R.label+'">'+R.sym+'</span>':''}
 function renderGame(){
@@ -713,6 +794,10 @@ function renderGame(){
  let st;if(GM.over)st=GM.over.title+'. '+GM.over.text;else if(mode==='watch'&&GM.paused)st='Paused.';else if(GM.busy)st=sideName(turn)+' is thinking…';else if(s.type==='remote')st='Waiting for '+sideName(turn)+' to move ('+colorName(turn)+')'+(G.in_check()?'. Check!':'.');else st=(mode==='cpu'||mode==='online'?'Your move':sideName(turn)+' to move')+' ('+colorName(turn)+')'+(G.in_check()?'. Check!':'.');
  // coach
  if(mode==='online')h+=onlineGameCard();
+ // draw offer in pass and play
+ if(GM.drawOffer&&!GM.over&&mode==='online'&&GM.drawOffer===GM.cfg.me)h+='<div class="note">You offered a draw. Waiting for '+esc(sideName(other(GM.drawOffer)))+' to answer.</div>';
+ else if(GM.drawOffer&&!GM.over)h+='<div class="card"><h2>'+esc(sideName(GM.drawOffer))+' offers a draw</h2><p>'+esc(sideName(other(GM.drawOffer)))+', do you accept?</p><div class="row"><button class="btn pri" data-act="drawyes">Accept draw</button><button class="btn" data-act="drawno">Keep playing</button></div></div>';
+ if(!GM.over&&GM.list.length&&repCount(G)===2)h+='<div class="note"><b>This position has come up twice.</b> If it comes up a third time, the game is a draw.</div>';
  h+='<div class="card">';const c=GM.coach;
  if(c&&c.r){const R=RATE[c.r.key];const num=Math.ceil(GM.list.indexOf(c.rec)/2+.5);
   h+='<div class="coach"><div class="rb" style="background:'+R.col+'">'+R.sym+'</div><div><b class="rt">'+R.label+'</b><span class="muted small">'+esc(c.name)+' played '+num+(c.rec.color==='w'?'. ':'… ')+c.rec.san+'</span><p style="margin-top:6px">'+esc(c.r.why)+'</p>'+
@@ -722,32 +807,68 @@ function renderGame(){
  h+='<p class="small" style="margin:10px 0 0"><b>'+esc(st)+'</b></p>';
  if(GM.msg)h+='<div class="note" style="margin-top:10px">'+esc(GM.msg)+'</div>';
  h+='</div>';
- // draw offer in pass and play
- if(GM.drawOffer&&!GM.over&&mode==='online'&&GM.drawOffer===GM.cfg.me)h+='<div class="note">You offered a draw. Waiting for '+esc(sideName(other(GM.drawOffer)))+' to answer.</div>';
- else if(GM.drawOffer&&!GM.over)h+='<div class="card"><h2>'+esc(sideName(GM.drawOffer))+' offers a draw</h2><p>'+esc(sideName(other(GM.drawOffer)))+', do you accept?</p><div class="row"><button class="btn pri" data-act="drawyes">Accept draw</button><button class="btn" data-act="drawno">Keep playing</button></div></div>';
  // tactic alert
  if(GM.alert&&!GM.over&&!GM.busy&&!GM.anim&&s.type==='human')h+='<div class="note ok"><b>'+(mode==='pass'?esc(sideName(turn))+', there is a ':'There is a ')+TACT[GM.alert.t].toLowerCase()+' for you on the board.</b> Can you find it?<div class="row" style="margin-top:8px"><button class="btn" data-act="showtac">Show me</button></div></div>';
- // controls
- const humanTurn=s.type==='human'&&!GM.over&&!GM.busy&&!GM.anim;
- const canUndo=!GM.over&&!GM.busy&&!GM.anim&&(mode==='pass'?GM.list.length>0:mode==='cpu'&&GM.cfg.level<=5&&G.history().length>=(GM.cfg.human==='w'?2:3));
- h+='<div class="card"><div class="row">';
- if(mode!=='watch'){h+='<button class="btn" data-act="hint"'+(humanTurn?'':' disabled')+'>Hint</button><button class="btn" data-act="undo"'+(canUndo?'':' disabled')+(mode==='cpu'&&GM.cfg.level>5?' title="Undo is on at Levels 1 to 5"':'')+'>Undo</button><button class="btn" data-act="draw"'+(GM.over||GM.drawOffer||!G.history().length?' disabled':'')+'>Offer draw</button><button class="btn warn" data-act="resign"'+(GM.over?' disabled':'')+'>'+(GM.resignArm?'Tap again to resign':'Resign')+'</button>'}
- else h+='<button class="btn pri" data-act="pause"'+(GM.over?' disabled':'')+'>'+(GM.paused?'Resume':'Pause')+'</button>';
- if(GM.over&&GM.list.length)h+='<button class="btn pri" data-act="review">Review game</button>';
- if(GM.over&&mode==='online'&&!(OL.S&&OL.S.rematch))h+='<button class="btn pri" data-act="olrematch">Rematch</button>';
- h+='<button class="btn" data-act="flip">Flip board</button><button class="btn" data-act="setup">New game</button></div></div>';
  // move list
  h+='<div class="card"><h3>Moves</h3>';
  if(!GM.list.length)h+='<p class="muted small">No moves yet.</p>';
  else{h+='<div class="mvl" id="mvl">';for(let i=0;i<GM.list.length;i+=2){const a=GM.list[i],b=GM.list[i+1];h+='<div class="n">'+(i/2+1)+'.</div><div'+(i===GM.list.length-1?' class="now"':'')+'>'+rdot(a.rating)+esc(a.san)+'</div><div'+(b&&i+1===GM.list.length-1?' class="now"':'')+'>'+(b?rdot(b.rating)+esc(b.san):'')+'</div>'}h+='</div>'}
  h+='</div>';
  side.innerHTML=h;const l=$('#mvl');if(l)l.scrollTop=l.scrollHeight}
-function renderPlay(){if(view!=='play')return;if(GM.phase==='setup')renderSetup();else if(GM.phase==='review')renderReview();else renderGame();renderBars()}
+function renderPlay(){if(view!=='play')return;document.body.classList.toggle('setup',GM.phase==='setup');if(GM.phase==='setup')renderSetup();else if(GM.phase==='review')renderReview();else renderGame();renderBars();renderActions()}
+/* ===== the buttons right under the board ===== */
+const AI={
+ hint:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+ draw:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
+ resign:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+ more:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+ flip:'<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
+ newgame:'<path d="M12 5v14M5 12h14"/>',
+ review:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ again:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+ pause:'<path d="M8 5v14M16 5v14"/>',
+ play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
+ first:'<path d="M6 5v14M18 5 9 12l9 7z" fill="currentColor"/>',
+ back:'<path d="M16 5 7 12l9 7z" fill="currentColor"/>',
+ next:'<path d="M8 5l9 7-9 7z" fill="currentColor"/>',
+ last:'<path d="M18 5v14M6 5l9 7-9 7z" fill="currentColor"/>',
+ mistake:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.5v.5"/>',
+ exit:'<path d="M4 12h12M11 7l5 5-5 5M20 4v16"/>'};
+const aicon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AI[k]+'</svg>';
+function ab(act,label,icon,o){o=o||{};return'<button class="ab'+(o.cls?' '+o.cls:'')+'" data-act="'+act+'"'+(o.dis?' disabled':'')+(o.exp!=null?' aria-expanded="'+o.exp+'"':'')+(o.aria?' aria-label="'+o.aria+'"':'')+(o.title?' title="'+o.title+'"':'')+'>'+(icon==='sound'?SNDSVG(prefs.sound):aicon(icon))+'<span>'+label+'</span></button>'}
+let moreOpen=false;
+function renderActions(){const el=$('#acts');if(!el)return;if(view!=='play'||GM.phase==='setup'||!GM.cfg){el.innerHTML='';return}
+ const mode=GM.cfg.mode;let r1='',r2='';
+ if(GM.phase==='review'){const i=RV.i,n=RV.moves.length;
+  r1=ab('rvfirst','Start','first',{dis:!i,aria:'First move'})+ab('rvback','Back','back',{dis:!i,aria:'Back one move'})+ab('rvnext','Next','next',{dis:i>=n,cls:'pri',aria:'Next move'})+ab('rvlast','End','last',{dis:i>=n,aria:'Last move'})+ab('rvnextbad','Mistake','mistake',{dis:i>=n,aria:'Next mistake'})}
+ else if(GM.over){
+  r1=(GM.list.length?ab('review','Review','review',{cls:'pri'}):'');
+  if(mode==='online'){const S=OL.S,me=GM.cfg.me;r1+=!(S&&S.rematch)?ab('olrematch','Rematch','again'):S.rematch!==me?ab('olrematch','Play rematch','again',{cls:GM.list.length?'':'pri'}):ab('olrematch','Asked','again',{dis:true,aria:'Rematch asked'})}
+  else r1+=ab('again','Play again','again');
+  r1+=ab('setup','New game','newgame')+ab('flip','Flip','flip',{aria:'Flip board'})}
+ else if(mode==='watch')r1=ab('pause',GM.paused?'Resume':'Pause',GM.paused?'play':'pause',{cls:'pri'})+ab('flip','Flip','flip',{aria:'Flip board'})+ab('setup','New game','newgame');
+ else{const s=GM.sides[G.turn()],humanTurn=s.type==='human'&&!GM.busy&&!GM.anim;
+  const canUndo=!GM.busy&&!GM.anim&&(mode==='pass'?GM.list.length>0:mode==='cpu'&&GM.cfg.level<=5&&G.history().length>=(GM.cfg.human==='w'?2:3));
+  r1=ab('hint','Hint','hint',{dis:!humanTurn});
+  if(mode!=='online')r1+=ab('undo','Undo','undo',{dis:!canUndo,title:mode==='cpu'&&GM.cfg.level>5?'Undo is on at Levels 1 to 5':''});
+  r1+=ab('draw','Draw','draw',{dis:!!GM.drawOffer||!G.history().length,aria:'Offer a draw'})+ab('resign',GM.resignArm?'Sure?':'Resign','resign',{cls:GM.resignArm?'arm':'warn',aria:GM.resignArm?'Tap again to resign':'Resign'})+ab('more','More','more',{exp:moreOpen,aria:'More options'});
+  if(moreOpen)r2=ab('flip','Flip board','flip')+ab('setup','New game','newgame')+ab('sound',prefs.sound?'Sound on':'Sound off','sound')}
+ el.innerHTML='<div class="abar">'+r1+'</div>'+(r2?'<div class="abar more">'+r2+'</div>':'')}
+$('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||view!=='play')return;const a=b.dataset.act;
+ if(a==='more'){moreOpen=!moreOpen;renderActions();return}
+ if(a==='sound'){setSound(!prefs.sound);renderActions();return}
+ if(a!=='resign')moreOpen=false;
+ if(a==='again'){GM.resignArm=false;startGame(GM.cfg);return}
+ if(a==='olrematch'){$('#over').hidden=true;olAct('olrematch');return}
+ playAct(a,b.dataset)});
 side.addEventListener('click',e=>{
  if(view==='learn'){const b=e.target.closest('[data-act]');if(b&&!b.disabled&&LM[lmode].act)LM[lmode].act(b.dataset.act,b.dataset);return}
- const sb=e.target.closest('[data-set]');if(sb){const k=sb.dataset.set,v=sb.dataset.v;prefs[k]=isNaN(+v)?v:+v;savePrefs();renderPlay();return}
+ const sb=e.target.closest('[data-set]');if(sb){const k=sb.dataset.set,v=sb.dataset.v;if(k==='sound'){setSound(v==='on');renderPlay();return}prefs[k]=isNaN(+v)?v:+v;savePrefs();if(k==='theme')applyTheme();renderPlay();return}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;playAct(b.dataset.act,b.dataset)});
 side.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='olCode'){e.preventDefault();olAct('oljoin')}});
+side.addEventListener('toggle',e=>{const t=e.target;if(t.id==='setCard')setOpen=t.open;else if(t.id==='pfCard')pfOpen=t.open},true);
+if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(prefs.theme==='auto')applyTheme()})}catch(e){}}
 side.addEventListener('change',e=>{const t=e.target;if(view==='learn')return;
  if(t.dataset.pf==='switch'){PF.cur=t.value;savePF();prefs.level=curPF().level;savePrefs();pfEdit=null;renderPlay();return}
  if(t.dataset.sel){prefs[t.dataset.sel]=t.value;savePrefs();if(t.dataset.sel==='board')document.body.dataset.board=t.value;if(t.dataset.sel==='anim'&&GM.phase==='game')renderPlay();}
@@ -762,7 +883,7 @@ function playAct(a,ds){
  if(a==='resume'){const s=store.get('game',null);if(s)startGame(s.cfg,s);return}
  if(a==='discard'){store.del('game');renderPlay();return}
  if(a==='setup'){if(!GM.over&&GM.list.length&&mode!=='watch')saveGame();GM.token++;stopClock();GM.phase='setup';GM.busy=false;$('#over').hidden=true;ui.marks=[];renderPlay();return}
- if(a==='flip'){ui.flip=!ui.flip;paint();renderBars();return}
+ if(a==='flip'){ui.flip=!ui.flip;paint();renderBars();renderActions();return}
  if(a==='hint'){const o=analyze(G.fen())[0];if(!o)return;ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:o.m.from,to:o.m.to,col:'#3c9bff',keep:true});ui.hint=[o.m.from];paint();GM.msg='Hint: try '+o.m.san+'. '+describe(G.fen(),o.m)[0];renderPlay();return}
  if(a==='showtac'&&GM.alert){ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:GM.alert.m.from,to:GM.alert.m.to,col:'#5cb030',keep:true});paint();return}
  if(a==='undo'){GM.token++;const n=mode==='pass'?1:(G.turn()===GM.cfg.human?2:1);for(let i=0;i<n;i++){G.undo();GM.list.pop()}
@@ -928,7 +1049,7 @@ function olAct(a){
  if(a==='olforget'){olForget();return}
  if(a==='olcancel'){olCancel();return}
  if(a==='olrematch'){$('#over').hidden=true;olRematch();return}}
-function onlineSetup(){let h='<p class="muted small" style="margin:0">Play on two devices. One of you makes a game and gets a 2-digit number. The other picks Play online, types the number and joins.</p><p class="small" style="margin:0">You play as <b>'+esc(olName())+'</b>. You can change your name in the player card above.</p>';
+function onlineSetup(){let h='<p class="muted small" style="margin:0">Play on two devices. One of you makes a game and gets a 2-digit number. The other picks Play online, types the number and joins.</p><p class="small" style="margin:0">You play as <b>'+esc(olName())+'</b>. You can change your name in the player card below.</p>';
  h+='<div class="stack"><h3>Make a game</h3><div><h3 class="small muted" style="margin:0 0 6px">You play</h3>'+seg('color',[['w','White'],['b','Black'],['r','Random']],prefs.color)+'</div>'+timeSel()+'<button class="btn pri" data-act="olnew"'+(OL.busy||OL.auto?' disabled':'')+'>Make a game number</button></div>';
  h+='<div class="stack"><h3>Join a game</h3><div class="row" style="flex-wrap:nowrap"><input id="olCode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="2" placeholder="00" aria-label="Game number" value="'+esc(OL.lastCode||'')+'" style="letter-spacing:.2em;font-size:24px;max-width:110px;text-align:center"><button class="btn pri" data-act="oljoin"'+(OL.busy||OL.auto?' disabled':'')+'>Join game</button></div></div>';
  if(OL.msg)h+='<div class="note">'+esc(OL.msg)+(OL.busy||OL.auto?'<div class="row" style="margin-top:8px"><button class="btn" data-act="olcancel">Cancel</button></div>':'')+'</div>';
@@ -1132,15 +1253,15 @@ if(!PF.list.length)newProfile('Player 1');
 const curPF=()=>PF.list.find(p=>p.id===PF.cur)||PF.list[0];
 const badgeHTML=(l,big)=>{const b=BADGES[l-1];return '<div class="av" style="background:'+b.col+(big?';width:46px;height:46px;font-size:28px':'')+'">'+b.glyph+'︎</div>'};
 let pfEdit=null; // null, 'new' or 'rename'
-function profileCard(){const p=curPF(),b=BADGES[p.level-1],B=BADGES[p.best-1];let h='<div class="card stack"><div class="row" style="flex-wrap:nowrap">'+badgeHTML(p.level,true)+'<div class="who" style="margin-right:auto"><b>'+esc(p.name)+'</b><span>Level '+p.level+' · '+b.name+' badge</span></div>';
- if(PF.list.length>1)h+='<select data-pf="switch" aria-label="Who is playing">'+PF.list.map(x=>'<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
- h+='</div>';
+function profileCard(){const p=curPF(),b=BADGES[p.level-1],B=BADGES[p.best-1];
  let tip;if(p.winStreak>0)tip=p.winStreak+' '+(p.winStreak===1?'win':'wins')+' in a row. '+(PROGRESS.winStreak-p.winStreak)+' more to move up a level.';
- else tip='Win '+PROGRESS.winStreak+' games in a row against the computer at Level '+p.level+' or higher, or win a full game with '+PROGRESS.upAccuracy+'% accuracy, to move up.';
+ else tip='Win '+PROGRESS.winStreak+' in a row against the computer at Level '+p.level+' or higher, or win a full game with '+PROGRESS.upAccuracy+'% accuracy, to move up.';
+ let h='<details class="card" id="pfCard"'+(pfOpen||pfEdit?' open':'')+'><summary><span class="pfrow" style="flex:1;color:var(--ink);font-size:16px">'+badgeHTML(p.level)+'<span class="who"><b>'+esc(p.name)+'</b><span>Level '+p.level+' · '+b.name+' badge</span></span></span></summary><div class="stack">';
+ if(PF.list.length>1)h+='<label class="f">Who is playing<select data-pf="switch">'+PF.list.map(x=>'<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>';
  h+='<p class="small" style="margin:0">'+tip+'</p>';
  if(pfEdit)h+='<div class="row"><input type="text" id="pfName" maxlength="20" placeholder="Player name" value="'+(pfEdit==='rename'?esc(p.name):'')+'" style="flex:1"><button class="btn pri" data-act="pfsave">Save</button><button class="btn" data-act="pfcancel">Cancel</button></div>';
  else h+='<div class="row"><button class="btn" data-act="pfnew">Add a player</button><button class="btn" data-act="pfrename">Rename</button></div>';
- h+='<details class="small"><summary>Stats and badges</summary><p style="margin:6px 0">'+p.games+' games: '+p.wins+' wins, '+p.losses+' losses, '+p.draws+' draws. Rating '+Math.round(p.rating)+'. Best badge: '+B.name+'.</p><div class="row">'+BADGES.map((x,i)=>'<div title="'+x.name+'" style="opacity:'+(i<p.best?1:.22)+'">'+badgeHTML(i+1)+'</div>').join('')+'</div></details></div>';
+ h+='<p class="small" style="margin:0">'+p.games+' games: '+p.wins+' wins, '+p.losses+' losses, '+p.draws+' draws. Rating '+Math.round(p.rating)+'. Best badge: '+B.name+'.</p><div class="row">'+BADGES.map((x,i)=>'<div title="'+x.name+'" style="opacity:'+(i<p.best?1:.22)+'">'+badgeHTML(i+1)+'</div>').join('')+'</div></div></details>';
  return h}
 function pfAct(a){
  if(a==='pfnew'){pfEdit='new';renderPlay();const i=$('#pfName');if(i)i.focus();return}
@@ -1200,7 +1321,8 @@ function rvMarks(rec,m,quiet){ui.marks=[];if(!rec||!rec.rating||!m)return;ui.mar
  if(BAD.includes(rec.rating)&&rec.bm){const p=G.get(rec.bm.from);if(p&&p.color===rec.color&&p.type===rec.bm.piece)ui.marks.push({t:'arrow',from:rec.bm.from,to:rec.bm.to,col:'#5cb030'})}}
 function rvShow(animate){
  const i=RV.i,rec=GM.list[i-1],m=RV.moves[i-1];ui.sel=null;ui.targets=[];ui.hint=[];ui.hide.clear();
- if(RV.alt&&rec&&rec.bm&&m){G.load(RV.fens[i-1]);ui.last=null;ui.marks=[{t:'arrow',from:m.from,to:m.to,col:'#e0313b'},{t:'arrow',from:rec.bm.from,to:rec.bm.to,col:'#5cb030'}];paint();return}
+ // a weak move with a better one: show the board before it, the move played in red and the better move in green
+ if(rec&&m&&rec.bm&&BAD.includes(rec.rating)&&!(rec.bm.from===m.from&&rec.bm.to===m.to)){RV.anim++;G.load(RV.fens[i-1]);ui.last=[m.from,m.to];ui.marks=[{t:'arrow',from:m.from,to:m.to,col:'#e0313b'},{t:'arrow',from:rec.bm.from,to:rec.bm.to,col:'#5cb030'},{t:'badge',sq:m.from,key:rec.rating,fresh:true}];paint();return}
  if(animate&&m){G.load(RV.fens[i-1]);G.move({from:m.from,to:m.to,promotion:m.promotion});const tok=++RV.anim;fxMove(m,RV.fens[i-1]).then(()=>{if(tok!==RV.anim||GM.phase!=='review'||RV.i!==i)return;rvMarks(rec,m);drawMarks()});return}
  G.load(RV.fens[i]);ui.last=m?[m.from,m.to]:null;rvMarks(rec,m,true);paint()}
 function rvGo(n){n=Math.max(0,Math.min(RV.moves.length,n));const fwd=n===RV.i+1;RV.i=n;RV.alt=false;RV.anim++;rvShow(fwd);renderPlay()}
@@ -1209,7 +1331,6 @@ function reviewAct(a,ds){
  if(a==='rvfirst')rvGo(0);else if(a==='rvback')rvGo(RV.i-1);else if(a==='rvnext')rvGo(RV.i+1);else if(a==='rvlast')rvGo(RV.moves.length);
  else if(a==='rvjump')rvGo(+ds.i);
  else if(a==='rvnextbad'){for(let k=RV.i;k<GM.list.length;k++)if(BAD.includes(GM.list[k].rating)){rvGo(k+1);return}GM.msg='There are no more mistakes after this move.';renderPlay();GM.msg=null}
- else if(a==='rvalt'){RV.alt=!RV.alt;rvShow(false);renderPlay()}
  else if(a==='rvflip'){ui.flip=!ui.flip;rvShow(false);renderBars()}
  else if(a==='rvexit'){RV.busy++;RV.anim++;GM.phase='game';G=GM.g;const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;ui.marks=[];const r=GM.list[GM.list.length-1];if(r&&r.rating)ui.marks.push({t:'badge',sq:r.to,key:r.rating});paint();renderPlay();if(GM.cfg&&GM.cfg.mode==='online')olApply()}
  else if(a==='rvagain'){RV.busy++;RV.anim++;startGame(GM.cfg)}
@@ -1226,20 +1347,19 @@ function renderReview(){
  if(!rec)h+='<h2>Start of the game</h2><p class="muted">Press Next to step through every move, or jump to the next mistake.</p>';
  else{const R=RATE[rec.rating]||RATE.good,num=Math.ceil(i/2);
   h+='<div class="coach"><div class="rb" style="background:'+R.col+'">'+R.sym+'</div><div><b class="rt">'+R.label+'</b><span class="muted small">'+esc(sideName(rec.color))+' played '+num+(rec.color==='w'?'. ':'… ')+esc(rec.san)+'</span>'+(rec.why?'<p style="margin-top:6px">'+esc(rec.why)+'</p>':'')+'</div></div>';
-  if(BAD.includes(rec.rating)&&rec.bm)h+='<div class="note ok" style="margin-top:10px"><b>Better was '+esc(rec.bm.san)+'.</b> '+(RV.alt?'The green arrow shows it, and the red arrow shows the move that was played.':'Tap below to see both moves on the board.')+'<div class="row" style="margin-top:8px"><button class="btn" data-act="rvalt">'+(RV.alt?'Back to the game':'Compare the two moves')+'</button></div></div>'}
+  if(BAD.includes(rec.rating)&&rec.bm)h+='<div class="note ok" style="margin-top:10px"><b>Better was '+esc(rec.bm.san)+'.</b> The board shows the position before the move: <span style="color:#3f9a1c;font-weight:700">green</span> is the better move and <span style="color:#e0313b;font-weight:700">red</span> is the move played.</div>'}
  if(GM.msg)h+='<div class="note" style="margin-top:10px">'+esc(GM.msg)+'</div>';
- h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="rvfirst" aria-label="First move"'+(i?'':' disabled')+'>|◀</button><button class="btn" data-act="rvback"'+(i?'':' disabled')+'>◀ Back</button><button class="btn pri" data-act="rvnext"'+(i<n?'':' disabled')+'>Next ▶</button><button class="btn" data-act="rvlast" aria-label="Last move"'+(i<n?'':' disabled')+'>▶|</button></div>';
- h+='<div class="row" style="margin-top:8px"><button class="btn" data-act="rvnextbad"'+(i<n?'':' disabled')+'>Next mistake</button><button class="btn" data-act="rvflip">Flip board</button></div></div>';
+ h+='</div>';
  h+='<div class="card"><h3>Moves</h3><p class="muted small" style="margin-top:-4px">Tap any move to jump to it.</p><div class="mvl" id="mvl">';
  for(let k=0;k<n;k+=2){const a=GM.list[k],b=GM.list[k+1];const cell=(x,j)=>x?'<div'+(j===i?' class="now"':'')+' data-act="rvjump" data-i="'+j+'" style="cursor:pointer" role="button" tabindex="0">'+rdot(x.rating)+esc(x.san)+'</div>':'<div></div>';
   h+='<div class="n">'+(k/2+1)+'.</div>'+cell(a,k+1)+cell(b,k+2)}
- h+='</div></div><div class="card"><div class="row"><button class="btn" data-act="rvexit">Back to the final position</button><button class="btn" data-act="rvagain">Play again</button><button class="btn" data-act="rvsetup">New game</button></div></div>';
+ h+='</div></div><div class="card"><div class="row"><button class="btn" data-act="rvflip">Flip board</button><button class="btn" data-act="rvexit">Final position</button><button class="btn" data-act="rvagain">Play again</button><button class="btn" data-act="rvsetup">New game</button></div></div>';
  side.innerHTML=h;const cur=side.querySelector('.mvl .now'),l=$('#mvl');if(cur&&l)l.scrollTop=Math.max(0,cur.offsetTop-l.offsetTop-120)}
 document.addEventListener('keydown',e=>{if(view!=='play'||GM.phase!=='review'||(e.target.closest&&e.target.closest('input,select')))return;if(e.key==='ArrowRight')rvGo(RV.i+1);else if(e.key==='ArrowLeft')rvGo(RV.i-1)});
 
 /* ===== switching between Play and Learn ===== */
 function setView(v){if(v===view)return;
- if(v==='learn'){const c=GM.clock;if(c&&c.run&&!GM.over)c[c.run]-=performance.now()-c.t;view='learn';document.body.classList.add('learn');$('#over').hidden=true;$('#promo').hidden=true;G=learnG;goLearn(lmode)}
+ if(v==='learn'){const c=GM.clock;if(c&&c.run&&!GM.over)c[c.run]-=performance.now()-c.t;view='learn';document.body.classList.add('learn');document.body.classList.remove('setup');$('#over').hidden=true;$('#promo').hidden=true;G=learnG;goLearn(lmode)}
  else{lclear();view='play';document.body.classList.remove('learn');ctl=playCtl;if(GM.phase==='review'){G=RV.g;rvShow(false);renderPlay();$('#navPlay').setAttribute('aria-current','true');$('#navLearn').setAttribute('aria-current','false');return}G=GM.g;const c=GM.clock;if(c&&c.run)c.t=performance.now();
   ui.flip=flipFor(GM.cfg);
   ui.sel=null;ui.targets=[];ui.hint=[];ui.hide.clear();const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;ui.marks=[];const r=GM.list[GM.list.length-1];if(r&&r.rating)ui.marks.push({t:'badge',sq:r.to,key:r.rating});
