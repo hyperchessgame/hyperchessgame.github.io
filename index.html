@@ -57,6 +57,7 @@ nav button[aria-current=true]{background:var(--acc);color:var(--acc-ink);font-we
 /* layout */
 main{max-width:1240px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,640px) minmax(0,390px);gap:22px;justify-content:center;align-items:start}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body.ingame:not(.learn)>header{display:none}body.ingame:not(.learn) main{padding-top:max(8px,env(safe-area-inset-top))}}
 .bcol{display:flex;flex-direction:column;gap:8px;width:100%;max-width:min(640px,max(330px,calc(100vh - 240px)));max-width:min(640px,max(330px,calc(100dvh - 240px)));justify-self:center}
 @media(max-width:940px){body.setup .bcol{display:none}}
 .pbar{display:flex;align-items:center;gap:10px;min-height:46px}
@@ -119,7 +120,12 @@ body.learn .pbar{display:none}
 #promo button{aspect-ratio:1;border:0;background:var(--panel);cursor:pointer;display:grid;place-items:center}
 #promo button:hover{background:var(--panel2)}
 #over{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(10,10,14,.45);border-radius:6px}
-#over .card{text-align:center;max-width:80%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#over .card{text-align:center;width:min(300px,84%);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.ovbtns{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.ovbtns .btn{width:100%;min-height:48px;font-size:16px}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--muted)}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bgrid .btn{width:100%;min-height:50px;padding:0 8px}
 #over h2{font-size:clamp(24px,5cqw,40px);margin:0 0 4px}
 /* side panel */
 .side{display:flex;flex-direction:column;gap:12px}
@@ -304,7 +310,7 @@ const RATE={
 
 /* ===== saved preferences (this browser only) ===== */
 const store={get(k,d){try{const v=localStorage.getItem('hyperchess.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hyperchess.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('hyperchess.'+k)}catch(e){}}};
-const VERSION='1.2.2';
+const VERSION='1.3';
 const prefs=Object.assign({theme:'dark',sound:false,board:'green',anim:'all',alerts:true,flipEach:true,mode:'cpu',color:'w',opp:0,level:3,time:'10',p1:'Player 1',p2:'Player 2',wOpp:1,wLvl:6,bOpp:0,bLvl:6},store.get('prefs',{}));
 const savePrefs=()=>store.set('prefs',prefs);
 document.body.dataset.board=prefs.board;
@@ -736,7 +742,7 @@ function endCheck(){
  if(t){GM.over=t;stopClock()}return!!t}
 async function finish(t){olResult(t);GM.over=t;stopClock();GM.token++;GM.busy=false;GM.anim=false;saveGame();renderPlay();await wrapUp();showOver();renderPlay()}
 function showOver(){const o=$('#over');if(!GM.over||view!=='play'){o.hidden=true;return}o.hidden=false;
- o.innerHTML='<div class="card"><h2>'+esc(GM.over.title)+'</h2><p>'+esc(GM.over.text)+'</p>'+progressHTML()+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn pri" data-a="review">Review game</button>'+(GM.cfg&&GM.cfg.mode==='online'?'<button class="btn" data-a="olrematch"'+(OL.S&&OL.S.rematch===GM.cfg.me?' disabled':'')+'>'+(OL.S&&OL.S.rematch?(OL.S.rematch===GM.cfg.me?'Rematch asked':'Play the rematch'):'Rematch')+'</button>':'<button class="btn" data-a="again">Play again</button>')+'<button class="btn" data-a="setup">New game</button><button class="btn" data-a="look">See the board</button></div></div>'}
+ o.innerHTML='<div class="card"><h2>'+esc(GM.over.title)+'</h2><p>'+esc(GM.over.text)+'</p>'+progressHTML()+'<div class="ovbtns">'+(GM.list.length?'<button class="btn pri" data-a="review">Review game</button>':'')+'<button class="btn quiet" data-a="look">See the board</button></div></div>'}
 $('#over').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='pftry')pfAct('pftry');else if(a==='olrematch')olAct('olrematch');else if(a==='review')startReview();else if(a==='again')startGame(GM.cfg);else if(a==='setup'){GM.phase='setup';$('#over').hidden=true;renderPlay()}else $('#over').hidden=true});
 function saveGame(){if(GM.cfg&&GM.cfg.mode==='online')return;if(!GM.cfg||GM.cfg.mode==='watch'||GM.over||!GM.list.length){store.del('game');return}
  const c=GM.clock;store.set('game',{cfg:GM.cfg,list:GM.list.map(x=>({san:x.san,color:x.color,to:x.to,rating:x.rating,from:x.from,why:x.why,bm:x.bm,bsc:x.bsc,psc:x.psc})),clock:c?{w:clockLeft(c,'w'),b:clockLeft(c,'b')}:null})}
@@ -803,8 +809,9 @@ function renderGame(){
   h+='<div class="coach"><div class="rb" style="background:'+R.col+'">'+R.sym+'</div><div><b class="rt">'+R.label+'</b><span class="muted small">'+esc(c.name)+' played '+num+(c.rec.color==='w'?'. ':'… ')+c.rec.san+'</span><p style="margin-top:6px">'+esc(c.r.why)+'</p>'+
   (c.tactics&&c.tactics.length?'<div class="tags">'+c.tactics.map(t=>'<span class="tag">'+({fork:'Fork',pin:'Pin',skewer:'Skewer',sniper:'Bishop sniper shot',catapult:'Rook catapult',castle:'Castling'}[t.t])+'</span>').join('')+'</div>':'')+'</div></div>'}
  else if(c&&c.pending)h+='<p class="muted">Rating '+esc(c.rec.san)+'…</p>';
+ else if(GM.over)h+='<h2>'+esc(GM.over.title)+'</h2><p class="muted small">'+esc(GM.over.text)+'</p>';
  else h+='<h2>'+(mode==='watch'?'Sit back and watch':'Make your first move')+'</h2><p class="muted small">Every move gets a rating, from Brilliant to Dumb move.</p>';
- h+='<p class="small" style="margin:10px 0 0"><b>'+esc(st)+'</b></p>';
+ if(!(GM.over&&!(c&&c.r)))h+='<p class="small" style="margin:10px 0 0"><b>'+esc(st)+'</b></p>';
  if(GM.msg)h+='<div class="note" style="margin-top:10px">'+esc(GM.msg)+'</div>';
  h+='</div>';
  // tactic alert
@@ -815,7 +822,7 @@ function renderGame(){
  else{h+='<div class="mvl" id="mvl">';for(let i=0;i<GM.list.length;i+=2){const a=GM.list[i],b=GM.list[i+1];h+='<div class="n">'+(i/2+1)+'.</div><div'+(i===GM.list.length-1?' class="now"':'')+'>'+rdot(a.rating)+esc(a.san)+'</div><div'+(b&&i+1===GM.list.length-1?' class="now"':'')+'>'+(b?rdot(b.rating)+esc(b.san):'')+'</div>'}h+='</div>'}
  h+='</div>';
  side.innerHTML=h;const l=$('#mvl');if(l)l.scrollTop=l.scrollHeight}
-function renderPlay(){if(view!=='play')return;document.body.classList.toggle('setup',GM.phase==='setup');if(GM.phase==='setup')renderSetup();else if(GM.phase==='review')renderReview();else renderGame();renderBars();renderActions()}
+function renderPlay(){if(view!=='play')return;document.body.classList.toggle('setup',GM.phase==='setup');document.body.classList.toggle('ingame',GM.phase!=='setup');if(GM.phase==='setup')renderSetup();else if(GM.phase==='review')renderReview();else renderGame();renderBars();renderActions()}
 /* ===== the buttons right under the board ===== */
 const AI={
  hint:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
@@ -1353,13 +1360,13 @@ function renderReview(){
  h+='<div class="card"><h3>Moves</h3><p class="muted small" style="margin-top:-4px">Tap any move to jump to it.</p><div class="mvl" id="mvl">';
  for(let k=0;k<n;k+=2){const a=GM.list[k],b=GM.list[k+1];const cell=(x,j)=>x?'<div'+(j===i?' class="now"':'')+' data-act="rvjump" data-i="'+j+'" style="cursor:pointer" role="button" tabindex="0">'+rdot(x.rating)+esc(x.san)+'</div>':'<div></div>';
   h+='<div class="n">'+(k/2+1)+'.</div>'+cell(a,k+1)+cell(b,k+2)}
- h+='</div></div><div class="card"><div class="row"><button class="btn" data-act="rvflip">Flip board</button><button class="btn" data-act="rvexit">Final position</button><button class="btn" data-act="rvagain">Play again</button><button class="btn" data-act="rvsetup">New game</button></div></div>';
+ h+='</div></div><div class="card"><div class="bgrid"><button class="btn" data-act="rvagain">Play again</button><button class="btn" data-act="rvsetup">New game</button><button class="btn" data-act="rvflip">Flip board</button><button class="btn" data-act="rvexit">Final position</button></div></div>';
  side.innerHTML=h;const cur=side.querySelector('.mvl .now'),l=$('#mvl');if(cur&&l)l.scrollTop=Math.max(0,cur.offsetTop-l.offsetTop-120)}
 document.addEventListener('keydown',e=>{if(view!=='play'||GM.phase!=='review'||(e.target.closest&&e.target.closest('input,select')))return;if(e.key==='ArrowRight')rvGo(RV.i+1);else if(e.key==='ArrowLeft')rvGo(RV.i-1)});
 
 /* ===== switching between Play and Learn ===== */
 function setView(v){if(v===view)return;
- if(v==='learn'){const c=GM.clock;if(c&&c.run&&!GM.over)c[c.run]-=performance.now()-c.t;view='learn';document.body.classList.add('learn');document.body.classList.remove('setup');$('#over').hidden=true;$('#promo').hidden=true;G=learnG;goLearn(lmode)}
+ if(v==='learn'){const c=GM.clock;if(c&&c.run&&!GM.over)c[c.run]-=performance.now()-c.t;view='learn';document.body.classList.add('learn');document.body.classList.remove('setup','ingame');$('#over').hidden=true;$('#promo').hidden=true;G=learnG;goLearn(lmode)}
  else{lclear();view='play';document.body.classList.remove('learn');ctl=playCtl;if(GM.phase==='review'){G=RV.g;rvShow(false);renderPlay();$('#navPlay').setAttribute('aria-current','true');$('#navLearn').setAttribute('aria-current','false');return}G=GM.g;const c=GM.clock;if(c&&c.run)c.t=performance.now();
   ui.flip=flipFor(GM.cfg);
   ui.sel=null;ui.targets=[];ui.hint=[];ui.hide.clear();const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;ui.marks=[];const r=GM.list[GM.list.length-1];if(r&&r.rating)ui.marks.push({t:'badge',sq:r.to,key:r.rating});
