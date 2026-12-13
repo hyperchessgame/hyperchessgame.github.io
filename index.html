@@ -57,7 +57,16 @@ nav button[aria-current=true]{background:var(--acc);color:var(--acc-ink);font-we
 /* layout */
 main{max-width:1240px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,640px) minmax(0,390px);gap:22px;justify-content:center;align-items:start}
 @media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){body.ingame:not(.learn)>header{display:none}body.ingame:not(.learn) main{padding-top:max(8px,env(safe-area-inset-top))}}
+@media(max-width:600px){body.ingame>header{display:none}body.ingame main{padding-top:max(8px,env(safe-area-inset-top))}}
+.kick{font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}.kick .ok{color:#5cb030}
+.lrows{display:flex;flex-direction:column;gap:6px}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.lrow .ln{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--panel);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lrow .ln.dn{background:#5cb030;border-color:#5cb030;color:#fff}
+.lrow .lt{flex:1;min-width:0}.lrow .lt b{display:block;line-height:1.2}.lrow .lt span{display:block;font-size:13px;color:var(--muted);line-height:1.25;margin-top:2px}
+.lrow .chev{flex:none;color:var(--muted);font-size:22px;line-height:1}
+.lgrp{margin:12px 2px 2px;font-size:13px;font-weight:600;color:var(--muted)}.lrows .lgrp:first-child{margin-top:0}
+.steps{margin:8px 0 0;padding-left:22px}.steps li{margin:4px 0}
 .bcol{display:flex;flex-direction:column;gap:8px;width:100%;max-width:min(640px,max(330px,calc(100vh - 240px)));max-width:min(640px,max(330px,calc(100dvh - 240px)));justify-self:center}
 @media(max-width:940px){body.setup .bcol{display:none}}
 .pbar{display:flex;align-items:center;gap:10px;min-height:46px}
@@ -185,7 +194,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 .pow{font:italic 800 4.2cqw/1 Rubik,sans-serif;color:#ff3b30;text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff;white-space:nowrap}
 /* buttons right under the board, in thumb reach */
 .acts{display:flex;flex-direction:column;gap:6px}
-.acts:empty,body.learn .acts{display:none}
+.acts:empty{display:none}
 .abar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .ab{min-height:56px;padding:5px 2px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:500;line-height:1.1;text-align:center}
 .ab svg{width:22px;height:22px;flex:none}
@@ -310,7 +319,7 @@ const RATE={
 
 /* ===== saved preferences (this browser only) ===== */
 const store={get(k,d){try{const v=localStorage.getItem('hyperchess.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hyperchess.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('hyperchess.'+k)}catch(e){}}};
-const VERSION='1.3';
+const VERSION='1.4';
 const prefs=Object.assign({theme:'dark',sound:false,board:'green',anim:'all',alerts:true,flipEach:true,mode:'cpu',color:'w',opp:0,level:3,time:'10',p1:'Player 1',p2:'Player 2',wOpp:1,wLvl:6,bOpp:0,bLvl:6},store.get('prefs',{}));
 const savePrefs=()=>store.set('prefs',prefs);
 document.body.dataset.board=prefs.board;
@@ -693,7 +702,7 @@ function buildSides(cfg){
  return{w:{type:'cpu',opp:cfg.wOpp,level:cfg.wLvl},b:{type:'cpu',opp:cfg.bOpp,level:cfg.bLvl}}}
 function flipFor(cfg){return cfg?(cfg.mode==='cpu'?cfg.human==='b':cfg.mode==='online'?cfg.me==='b':(cfg.mode==='pass'&&prefs.flipEach?G.turn()==='b':false)):false}
 function startGame(cfg,resume){
- moreOpen=false;GM.token++;memo.clear();GM.cfg=cfg;GM.sides=buildSides(cfg);GM.g=new Chess();G=GM.g;GM.list=[];GM.over=null;GM.busy=false;GM.anim=false;GM.coach=null;GM.alert=null;GM.drawOffer=null;GM.resignArm=false;GM.paused=false;GM.phase='game';GM.msg=null;GM.recorded=false;GM.progress=null;
+ moreOpen=false;toTop();GM.token++;memo.clear();GM.cfg=cfg;GM.sides=buildSides(cfg);GM.g=new Chess();G=GM.g;GM.list=[];GM.over=null;GM.busy=false;GM.anim=false;GM.coach=null;GM.alert=null;GM.drawOffer=null;GM.resignArm=false;GM.paused=false;GM.phase='game';GM.msg=null;GM.recorded=false;GM.progress=null;
  const tc=TIMES.find(t=>t[0]===cfg.time)||TIMES[3];GM.clock=tc[2]?{w:tc[2]*1000,b:tc[2]*1000,inc:tc[3]*1000,run:null,t:0}:null;
  if(resume){for(const x of resume.list){const m=G.move(x.san);if(!m)break;GM.list.push(x)}if(GM.clock&&resume.clock){GM.clock.w=resume.clock.w;GM.clock.b=resume.clock.b;if(G.history().length)GM.clock.run=G.turn();GM.clock.t=performance.now()}
   const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null}else ui.last=null;
@@ -841,11 +850,12 @@ const AI={
  next:'<path d="M8 5l9 7-9 7z" fill="currentColor"/>',
  last:'<path d="M18 5v14M6 5l9 7-9 7z" fill="currentColor"/>',
  mistake:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.5v.5"/>',
- exit:'<path d="M4 12h12M11 7l5 5-5 5M20 4v16"/>'};
+ exit:'<path d="M4 12h12M11 7l5 5-5 5M20 4v16"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/>'};
 const aicon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AI[k]+'</svg>';
 function ab(act,label,icon,o){o=o||{};return'<button class="ab'+(o.cls?' '+o.cls:'')+'" data-act="'+act+'"'+(o.dis?' disabled':'')+(o.exp!=null?' aria-expanded="'+o.exp+'"':'')+(o.aria?' aria-label="'+o.aria+'"':'')+(o.title?' title="'+o.title+'"':'')+'>'+(icon==='sound'?SNDSVG(prefs.sound):aicon(icon))+'<span>'+label+'</span></button>'}
 let moreOpen=false;
-function renderActions(){const el=$('#acts');if(!el)return;if(view!=='play'||GM.phase==='setup'||!GM.cfg){el.innerHTML='';return}
+function renderActions(){const el=$('#acts');if(!el)return;if(view==='learn'){el.innerHTML=learnBar();return}if(view!=='play'||GM.phase==='setup'||!GM.cfg){el.innerHTML='';return}
  const mode=GM.cfg.mode;let r1='',r2='';
  if(GM.phase==='review'){const i=RV.i,n=RV.moves.length;
   r1=ab('rvfirst','Start','first',{dis:!i,aria:'First move'})+ab('rvback','Back','back',{dis:!i,aria:'Back one move'})+ab('rvnext','Next','next',{dis:i>=n,cls:'pri',aria:'Next move'})+ab('rvlast','End','last',{dis:i>=n,aria:'Last move'})+ab('rvnextbad','Mistake','mistake',{dis:i>=n,aria:'Next mistake'})}
@@ -862,7 +872,7 @@ function renderActions(){const el=$('#acts');if(!el)return;if(view!=='play'||GM.
   r1+=ab('draw','Draw','draw',{dis:!!GM.drawOffer||!G.history().length,aria:'Offer a draw'})+ab('resign',GM.resignArm?'Sure?':'Resign','resign',{cls:GM.resignArm?'arm':'warn',aria:GM.resignArm?'Tap again to resign':'Resign'})+ab('more','More','more',{exp:moreOpen,aria:'More options'});
   if(moreOpen)r2=ab('flip','Flip board','flip')+ab('setup','New game','newgame')+ab('sound',prefs.sound?'Sound on':'Sound off','sound')}
  el.innerHTML='<div class="abar">'+r1+'</div>'+(r2?'<div class="abar more">'+r2+'</div>':'')}
-$('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||view!=='play')return;const a=b.dataset.act;
+$('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(view==='learn'){learnAct(b.dataset.act,b.dataset);return}if(view!=='play')return;const a=b.dataset.act;
  if(a==='more'){moreOpen=!moreOpen;renderActions();return}
  if(a==='sound'){setSound(!prefs.sound);renderActions();return}
  if(a!=='resign')moreOpen=false;
@@ -870,7 +880,7 @@ $('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
  if(a==='olrematch'){$('#over').hidden=true;olAct('olrematch');return}
  playAct(a,b.dataset)});
 side.addEventListener('click',e=>{
- if(view==='learn'){const b=e.target.closest('[data-act]');if(b&&!b.disabled&&LM[lmode].act)LM[lmode].act(b.dataset.act,b.dataset);return}
+ if(view==='learn'){const b=e.target.closest('[data-act]');if(b&&!b.disabled)learnAct(b.dataset.act,b.dataset);return}
  const sb=e.target.closest('[data-set]');if(sb){const k=sb.dataset.set,v=sb.dataset.v;if(k==='sound'){setSound(v==='on');renderPlay();return}prefs[k]=isNaN(+v)?v:+v;savePrefs();if(k==='theme')applyTheme();renderPlay();return}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;playAct(b.dataset.act,b.dataset)});
 side.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='olCode'){e.preventDefault();olAct('oljoin')}});
@@ -1179,7 +1189,19 @@ LN('Ladder mate with two rooks','w','6k1/8/8/8/8/8/R7/1R4K1 w - - 0 1','Two rook
 LN('Smothered mate','w','6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1','The king is boxed in by his own pieces, and a single knight check finishes it.',[
  ['Nf7#','The knight jumps in with check. The rook and both pawns smother the king.']]),
 LN('King and queen mate','w','7k/8/5K2/8/8/8/8/6Q1 w - - 0 1','Your king helps the queen. The queen gives check while the king guards her.',[
- ['Qg7#','The queen is protected by the king, so the king cannot take her and every escape square is covered.']])
+ ['Qg7#','The queen is protected by the king, so the king cannot take her and every escape square is covered.']]),
+LN('Kiss of death','w','5rk1/5p2/6P1/8/8/8/5PP1/6KQ w - - 0 1','The queen lands right next to the king, and a pawn guards her so the king cannot take her.',[
+ ['Qh7#','The queen checks from h7. The g6 pawn protects her, and the king\'s own rook and pawn block f8 and f7.']]),
+LN('Epaulette mate','w','3rkr2/8/8/8/8/8/Q7/4K3 w - - 0 1','The king\'s own rooks sit beside it like shoulder pads and block its escape.',[
+ ['Qe6#','The queen checks from e6 and covers d7, e7 and f7. The rooks block d8 and f8.']]),
+LN('Opera mate','w','4kb2/5ppp/8/6B1/8/8/5PPP/3R2K1 w - - 0 1','A rook and a bishop team up. Paul Morphy played this idea during a night at the Paris opera.',[
+ ['Rd8#','The rook checks on the back rank and the bishop on g5 guards it. The bishop also covers e7.']]),
+LN('Arabian mate','w','7k/1R6/5N2/8/8/8/6PP/6K1 w - - 0 1','One of the oldest mates: a rook and a knight trap the king in the corner.',[
+ ['Rh7#','The rook checks right next to the king. The knight guards the rook and covers g8.']]),
+LN('Anastasia\'s mate','w','5r2/4N1pk/8/8/8/3R4/6PP/6K1 w - - 0 1','A knight and a rook trap the king against the side of the board.',[
+ ['Rh3#','The rook checks down the h-file. The knight on e7 covers g8 and g6, and the g7 pawn blocks the king.']]),
+LN('Boden\'s mate','w','2kr4/3n4/2p5/8/5B2/8/4BPPP/6K1 w - - 0 1','Two bishops cross paths like scissors to trap a king that castled long.',[
+ ['Ba6#','The bishop checks from a6. The other bishop on f4 covers b8 and c7, and Black\'s own pieces block the rest.']])
 ],
 tactics:[
 LN('Knight fork','w','r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1','A fork is one piece attacking two at once. Knights make great forkers because they jump.',[
@@ -1195,53 +1217,174 @@ LN('Castling drawbridge','w','r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/
 ]};
 Object.keys(LINES).forEach(k=>LINES[k].forEach(l=>{const g=new Chess();if(l.fen)g.load(l.fen);const fens=[g.fen()],ms=[];
  for(const x of l.moves){const m=g.move(x[0]);if(!m){console.error('Bad move',l.name,x[0]);break}ms.push(m);fens.push(g.fen())}l.fens=fens;l.mv=ms}));
-const CAT={openings:{h:'Opening playbook',t:'Watch each line move by move, then switch to Quiz me and play the moves yourself.'},
- defenses:{h:'Defenses',t:'You are Black. White moves first, and you learn the best replies.'},
- mates:{h:'Checkmate patterns',t:'Learn what each pattern looks like so you spot it in your games.'},
- tactics:{h:'Tactics',t:'Forks, pins, skewers and Tate\'s animations. Watch each one, then try it yourself.'}};
-const LTABS=[['pieces','Piece moves'],['openings','Openings'],['defenses','Defenses'],['mates','Checkmates'],['tactics','Tactics']];
-let lmode='pieces',pi=0,pTok=0,lc='openings',li=0,lidx=0,quiz=false,miss=0,done=false,lmsg=null,hintStep=0,autoId=null,ltm=[];
+/* the five new checkmate patterns get their order and a short label here */
+const MORDER=['King and queen mate','Kiss of death','Epaulette mate','Back-rank mate','Ladder mate with two rooks','Opera mate','Arabian mate','Anastasia\'s mate','Smothered mate','Boden\'s mate','Scholar\'s mate','Fool\'s mate'];
+const MTAG={'King and queen mate':'Queen and king','Kiss of death':'Queen and pawn','Epaulette mate':'Queen','Back-rank mate':'Rook','Ladder mate with two rooks':'Two rooks','Opera mate':'Rook and bishop','Arabian mate':'Rook and knight','Anastasia\'s mate':'Knight and rook','Smothered mate':'Knight','Boden\'s mate':'Two bishops','Scholar\'s mate':'Queen and bishop','Fool\'s mate':'Queen'};
+LINES.mates.sort((a,b)=>MORDER.indexOf(a.name)-MORDER.indexOf(b.name));
+/* checkmate drills: you play White against a lone king that runs away */
+const DRILLS=[
+ {name:'Two rooks',fen:'8/8/3k4/8/8/8/8/R3K2R w - - 0 1',par:8,why:'The easiest mate to learn. The rooks take turns pushing the king to the edge, one row at a time, like climbing a ladder.',
+  tips:['Put one rook on the row next to the king to cut it off.','Check with the other rook to push the king back one row.','Keep climbing until the king is stuck on the edge, then check.','If the king walks up to a rook, slide that rook far away along its row.']},
+ {name:'Queen and rook',fen:'8/8/8/3k4/8/8/8/Q3K2R w - - 0 1',par:6,why:'The same ladder idea with a queen and a rook. It is fast.',
+  tips:['Cut the king off with one piece, check with the other.','Push the king back one row at a time.','Keep both pieces away from the king so it cannot take them.']},
+ {name:'Queen and king',fen:'8/8/8/4k3/8/8/8/3QK3 w - - 0 1',par:10,why:'The mate you will use most. The queen builds a box around the king and your king helps finish.',
+  tips:['Move the queen a knight\'s jump away from the king. That boxes it in.','Each turn, make the box smaller. When the king steps, follow it with the queen.','When the king is stuck on the edge, stop and walk your own king up.','Mate with the queen next to the king, guarded by your king.','Careful: if the king is not in check and has no move, it is stalemate, a draw.']},
+ {name:'Rook and king',fen:'8/8/8/3k4/8/8/8/R3K3 w - - 0 1',par:16,why:'Harder: a rook cannot do it alone, so your king works with it the whole way.',
+  tips:['Cut the king off with the rook along a row or a column.','Walk your king toward the enemy king.','When the kings face each other with one square between them, check with the rook to push the king back.','If the king attacks your rook, move the rook to the far side of the board.']},
+ {name:'Make a queen, then mate',fen:'8/k7/8/8/8/8/6P1/6K1 w - - 0 1',par:16,why:'Win the race: run the pawn to the last row, make a queen, then use the queen and king mate.',
+  tips:['The enemy king is too far away to catch the pawn, so push it every move.','On the last row the pawn becomes a queen.','Then box the king in with the queen and bring your king to finish.']}
+];
+const CAT={pieces:{h:'Piece moves',s:'How each piece moves',t:'Tap a piece, then try its move on the board.',i:'♟'},
+ mates:{h:'Checkmates',s:'Mate with every piece',t:'First mate a lone king yourself, then learn famous patterns to spot in your games.',i:'♚'},
+ tactics:{h:'Tactics',s:'Forks, pins, skewers',t:'Watch each trick, then try it yourself.',i:'♞'},
+ openings:{h:'Openings',s:'Start well as White',t:'Watch each line move by move, then tap Quiz me and play the moves yourself.',i:'♙'},
+ defenses:{h:'Defenses',s:'Best replies as Black',t:'You are Black. White moves first, and you learn the best replies.',i:'♜'}};
+const LORDER=['pieces','mates','tactics','openings','defenses'];
+const LCACHE={};
+function lessonsOf(k){if(LCACHE[k])return LCACHE[k];let L;
+ if(k==='pieces')L=P.map(p=>({kind:'piece',name:p.k,sub:p.val,p:p}));
+ else if(k==='mates')L=DRILLS.map(d=>({kind:'drill',name:d.name,sub:'Practice against a running king',d:d,group:'Mate the king yourself'})).concat(LINES.mates.map(l=>({kind:'line',name:l.name,sub:MTAG[l.name]||'',line:l,group:'Patterns to spot'})));
+ else L=LINES[k].map(l=>({kind:'line',name:l.name,sub:l.mv.length+(l.mv.length===1?' move':' moves'),line:l}));
+ return LCACHE[k]=L}
+let lcat='pieces',lphase='pick',lii=0,pTok=0,lidx=0,quiz=false,miss=0,done=false,lmsg=null,hintStep=0,autoId=null,ltm=[];
+const ldone=store.get('learnDone',null)||{};
+const lkey=(k,n)=>k+':'+n;
+const isDone=(k,n)=>!!ldone[lkey(k,n)];
+const curItem=()=>lessonsOf(lcat)[lii];
+const curLine=()=>curItem().line;
+function markDone(){const it=curItem();if(!it||isDone(lcat,it.name))return;ldone[lkey(lcat,it.name)]=1;store.set('learnDone',ldone)}
 const learnG=new Chess();
-const tabsHTML=()=>'<div class="card"><div class="pills">'+LTABS.map(t=>'<button class="pill" data-act="tab" data-m="'+t[0]+'" aria-pressed="'+(t[0]===lmode)+'">'+t[1]+'</button>').join('')+'</div></div>';
+const noCtl={enabled:()=>false,can:()=>false,move:()=>{}};
 function setPos(fen){G.load(fen);ui.sel=null;ui.targets=[];ui.last=null;ui.hint=[];ui.marks=[];ui.hide.clear();paint()}
 function lclear(){ltm.forEach(clearTimeout);ltm=[];if(autoId){clearInterval(autoId);autoId=null}}
-function loadPiece(){const p=P[pi];setPos(p.fen);select(p.sq);paint();renderPieces()}
-function renderPieces(extra){const p=P[pi];
- side.innerHTML=tabsHTML()+'<div class="card"><h3>Pick a piece</h3><div class="pills">'+P.map((x,i)=>'<button class="pill" data-act="piece" data-i="'+i+'" aria-pressed="'+(i===pi)+'">'+x.k+'</button>').join('')+'</div></div>'+
- '<div class="card"><h2>'+p.k+' <span class="muted small">'+p.val+'</span></h2><p>'+p.how+'</p><div class="note"><b>Try it.</b> '+p.tip+'</div>'+(extra?'<p class="small muted" style="margin-top:8px">'+extra+'</p>':'')+'</div>'}
-const pieceCtl={enabled:()=>view==='learn'&&lmode==='pieces'&&!G.game_over(),can:p=>p.color==='w',promo:false,move:async m=>{const before=G.fen();const x=G.move(m);if(!x)return;const t=++pTok;await fxMove(x,before);renderPieces('Moved: <b>'+x.san+'</b>. The board resets in a moment so you can try again.');ltm.push(setTimeout(()=>{if(t===pTok&&view==='learn'&&lmode==='pieces')loadPiece()},1800))}};
-const curLine=()=>LINES[lc][li];
+function toTop(){try{document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}}
+function learnClasses(){const b=document.body;b.classList.toggle('setup',lphase==='pick');b.classList.toggle('ingame',lphase==='lesson')}
+function goLearn(){lclear();if(lphase==='lesson'&&curItem())openLesson(lii,true);else renderPick()}
+function renderPick(){lclear();lphase='pick';learnClasses();ctl=noCtl;ui.flip=false;setPos('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+ let h='<div class="card"><h2>Learn</h2><p class="muted small">Pick a topic, then a lesson. The board sits on top, just like in a game.</p><div class="modes" role="group" aria-label="Topic">'+
+  LORDER.map(k=>{const L=lessonsOf(k),d=L.filter(x=>isDone(k,x.name)).length;return'<button class="mode" data-act="cat" data-c="'+k+'" aria-pressed="'+(k===lcat)+'"><i aria-hidden="true">'+CAT[k].i+'︎</i><div><b>'+CAT[k].h+'</b><span>'+(d?d+' of '+L.length+' done':CAT[k].s)+'</span></div></button>'}).join('')+'</div></div>';
+ const L=lessonsOf(lcat);let grp=null;h+='<div class="card" id="lList"><h3>'+CAT[lcat].h+'</h3><p class="muted small" style="margin:0 0 10px">'+CAT[lcat].t+'</p><div class="lrows">';
+ L.forEach((x,i)=>{if(x.group&&x.group!==grp){grp=x.group;h+='<p class="lgrp">'+grp+'</p>'}const dn=isDone(lcat,x.name);
+  h+='<button class="lrow" data-act="open" data-i="'+i+'"><span class="ln'+(dn?' dn':'')+'" aria-label="'+(dn?'Done':'Lesson '+(i+1))+'">'+(dn?'✓':i+1)+'</span><span class="lt"><b>'+esc(x.name)+'</b>'+(x.sub?'<span>'+esc(x.sub)+'</span>':'')+'</span><span class="chev" aria-hidden="true">›</span></button>'});
+ side.innerHTML=h+'</div></div>';renderActions()}
+function openLesson(i,keep){lclear();const L=lessonsOf(lcat);lii=Math.max(0,Math.min(L.length-1,i));lphase='lesson';learnClasses();lmsg=null;hintStep=0;const it=curItem();
+ if(!keep)toTop();
+ if(it.kind==='piece'){ui.flip=false;pTok++;ctl=pieceCtl;loadPiece()}
+ else if(it.kind==='line'){if(!keep)quiz=false;ctl=lineCtl;resetLine()}
+ else{ctl=drillCtl;drillReset()}}
+function lessonHead(it){const L=lessonsOf(lcat);return'<div class="card"><p class="kick">'+CAT[lcat].h+' · '+(lii+1)+' of '+L.length+(isDone(lcat,it.name)?' · <span class="ok">✓ Done</span>':'')+'</p><h2>'+esc(it.name)+(it.kind==='piece'?' <span class="muted small">'+it.p.val+'</span>':'')+'</h2>'}
+function learnBar(){if(lphase!=='lesson'||!curItem())return'';const it=curItem(),last=lii>=lessonsOf(lcat).length-1,back=ab('lessons','Lessons','list',{aria:'All lessons'});let r;
+ if(it.kind==='piece')r=back+ab('lprev','Previous','back',{dis:lii===0,aria:'Previous lesson'})+ab('lreset','Reset','again')+ab('lnext','Next','next',{cls:'pri',dis:last,aria:'Next lesson'});
+ else if(it.kind==='line'){const n=it.line.mv.length;
+  if(!quiz)r=back+ab('back','Back','back',{dis:!lidx,aria:'Back one move'})+(lidx>=n?ab('quiz','Quiz me','hint',{cls:'pri'}):ab('next','Next','next',{cls:'pri',aria:'Next move'}))+ab('auto',autoId?'Pause':'Play',autoId?'pause':'play',{aria:autoId?'Pause':'Play the line'})+ab('reset','Restart','again');
+  else if(done)r=back+ab('reset','Again','again')+ab('lnext','Next lesson','next',{cls:'pri',dis:last});
+  else r=back+ab('hint',hintStep?'Show':'Hint','hint',{aria:hintStep?'Show the move':'Give me a hint'})+ab('reset','Restart','again')+ab('watch','Watch','review',{aria:'Watch the line'})}
+ else{const h=G.history().length;
+  if(DS.over==='mate')r=back+ab('dreset','Again','again')+ab('lnext','Next lesson','next',{cls:'pri',dis:last});
+  else if(DS.over)r=back+ab('dundo','Undo','undo',{dis:!h,cls:'pri'})+ab('dreset','Restart','again');
+  else r=back+ab('dhint','Hint','hint',{dis:DS.busy})+ab('dundo','Undo','undo',{dis:DS.busy||!h})+ab('dreset','Restart','again')}
+ return'<div class="abar">'+r+'</div>'}
+function learnAct(a,d){d=d||{};
+ if(a==='cat'){lcat=d.c;lii=0;renderPick();const el=document.getElementById('lList');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'});return}
+ if(a==='open'){openLesson(+d.i);return}
+ if(a==='lessons'){renderPick();toTop();return}
+ if(a==='lnext'){openLesson(lii+1);return}
+ if(a==='lprev'){openLesson(lii-1);return}
+ const it=curItem();if(!it)return;
+ if(it.kind==='piece'){if(a==='lreset'){pTok++;loadPiece()}return}
+ if(it.kind==='line'){if(a==='quiz'){quiz=true;resetLine();return}if(a==='watch'){quiz=false;resetLine();return}lineAct(a,d);return}
+ drillAct(a)}
+/* piece lessons */
+function loadPiece(){const p=curItem().p;setPos(p.fen);select(p.sq);paint();renderPieces()}
+function renderPieces(extra){const it=curItem(),p=it.p;
+ side.innerHTML=lessonHead(it)+'<p>'+p.how+'</p><div class="note"><b>Try it.</b> '+p.tip+'</div>'+(extra?'<p class="small muted" style="margin:10px 0 0">'+extra+'</p>':'')+'</div>';renderActions()}
+const pieceCtl={enabled:()=>view==='learn'&&lphase==='lesson'&&curItem().kind==='piece'&&!G.game_over(),can:p=>p.color==='w',promo:false,move:async m=>{const before=G.fen();const x=G.move(m);if(!x)return;const t=++pTok;markDone();await fxMove(x,before);if(t!==pTok)return;renderPieces('Moved: <b>'+x.san+'</b>. The board resets in a moment so you can try again.');ltm.push(setTimeout(()=>{if(t===pTok&&view==='learn'&&lphase==='lesson'&&curItem().kind==='piece')loadPiece()},1800))}};
+/* watch-and-quiz lessons */
 function resetLine(){lclear();lidx=0;miss=0;done=false;lmsg=null;hintStep=0;showIdx();if(quiz)quizAdvance();renderLine()}
 function showIdx(anim){const l=curLine();G.load(l.fens[lidx]);ui.sel=null;ui.targets=[];ui.hint=[];ui.marks=[];ui.hide.clear();ui.flip=l.learn==='b';
  ui.last=lidx?[l.mv[lidx-1].from,l.mv[lidx-1].to]:null;paint();if(anim&&lidx>0)fxMove(l.mv[lidx-1],l.fens[lidx-1])}
-function quizAdvance(){const l=curLine();if(lidx>=l.mv.length){done=true;renderLine();return}
+function quizAdvance(){const l=curLine();if(lidx>=l.mv.length){done=true;markDone();renderLine();return}
  if(l.mv[lidx].color!==l.learn)ltm.push(setTimeout(()=>{lidx++;showIdx(true);quizAdvance();renderLine()},800))}
 function lbl(l,i){const st=(l.fen||'').split(' '),t=st[1]||'w',n=+(st[5]||1);const white=(t==='w')===(i%2===0);const num=n+Math.floor((i+(t==='b'?1:0))/2);return(white?num+'. ':num+'… ')+l.mv[i].san}
 function stepTo(n){const l=curLine();const fwd=n===lidx+1;lidx=Math.max(0,Math.min(l.mv.length,n));showIdx(fwd);renderLine()}
-function renderLine(){const l=curLine(),cat=CAT[lc],n=l.mv.length;
- let h=tabsHTML()+'<div class="card"><h2>'+cat.h+'</h2><p class="muted small">'+cat.t+'</p><div class="pills">'+LINES[lc].map((x,i)=>'<button class="pill" data-act="line" data-i="'+i+'" aria-pressed="'+(i===li)+'">'+x.name+'</button>').join('')+'</div></div>';
- h+='<div class="card"><h2>'+l.name+'</h2><p>'+l.why+'</p><div class="seg" style="margin:10px 0"><button data-act="mode" data-q="0" aria-pressed="'+!quiz+'">Watch</button><button data-act="mode" data-q="1" aria-pressed="'+quiz+'">Quiz me ('+(l.learn==='w'?'White':'Black')+')</button></div>';
- if(!quiz){h+='<div class="row"><button class="btn" data-act="back"'+(lidx===0?' disabled':'')+'>Back</button><button class="btn pri" data-act="next"'+(lidx>=n?' disabled':'')+'>Next</button><button class="btn" data-act="auto">'+(autoId?'Pause':'Auto-play')+'</button><button class="btn" data-act="reset">Restart</button></div>';
-  h+='<div class="note" style="margin-top:12px">'+(lidx===0?'<b>Start.</b> Press Next to play the first move.':'<b>'+lbl(l,lidx-1)+'.</b> '+l.moves[lidx-1][1])+(lidx>=n?'<br><span class="small">End of the line. Switch to Quiz me to play it yourself.</span>':'')+'</div>'}
- else{const prev=lidx>0?'<p class="small muted" style="margin:6px 0 0">Last move, <b>'+lbl(l,lidx-1)+'</b>: '+l.moves[lidx-1][1]+'</p>':'';
-  if(done)h+='<div class="note ok"><b>Line complete!</b> '+(miss?'You needed '+miss+' extra '+(miss===1?'try':'tries')+'.':'No mistakes.')+'</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="reset">Go again</button></div>';
-  else h+='<div class="note'+(lmsg&&lmsg.k==='bad'?' bad':lmsg&&lmsg.k==='ok'?' ok':'')+'">'+(lmsg?lmsg.t:'<b>Your move.</b> Play the next move for '+(l.learn==='w'?'White':'Black')+'.')+prev+'</div><div class="row" style="margin-top:10px"><button class="btn" data-act="hint">'+(hintStep?'Show the move':'Give me a hint')+'</button><button class="btn" data-act="reset">Restart</button></div>'}
- h+='<h3 style="margin-top:16px">Moves</h3><div class="chips">'+l.mv.map((m,i)=>{const shown=!quiz||i<lidx;return'<button class="chip'+(i===lidx-1?' cur':'')+(shown?'':' dim')+'" data-act="jump" data-i="'+(i+1)+'"'+(quiz&&!shown?' disabled':'')+'>'+(shown?lbl(l,i):'· · ·')+'</button>'}).join('')+'</div></div>';
- side.innerHTML=h}
-const lineCtl={enabled:()=>{if(view!=='learn'||lmode==='pieces'||!quiz||done)return false;const l=curLine();return lidx<l.mv.length&&l.mv[lidx].color===l.learn&&G.turn()===l.learn},
+function renderLine(){const it=curItem(),l=it.line,n=l.mv.length,side2=l.learn==='w'?'White':'Black';
+ let h=lessonHead(it)+'<p>'+l.why+'</p><div class="seg" style="margin:10px 0"><button data-act="watch" aria-pressed="'+!quiz+'">Watch</button><button data-act="quiz" aria-pressed="'+quiz+'">Quiz me ('+side2+')</button></div>';
+ if(!quiz)h+='<div class="note">'+(lidx===0?'<b>Start.</b> Tap Next to play the first move.':'<b>'+lbl(l,lidx-1)+'.</b> '+l.moves[lidx-1][1])+(lidx>=n?'<br><span class="small">That is the whole line. Tap Quiz me to play it yourself.</span>':'')+'</div>';
+ else{const prev=lidx>0&&!done?'<p class="small muted" style="margin:6px 0 0">Last move, <b>'+lbl(l,lidx-1)+'</b>: '+l.moves[lidx-1][1]+'</p>':'';
+  if(done)h+='<div class="note ok"><b>Lesson complete!</b> '+(miss?'You needed '+miss+' extra '+(miss===1?'try':'tries')+'.':'No mistakes.')+'</div>';
+  else h+='<div class="note'+(lmsg&&lmsg.k==='bad'?' bad':lmsg&&lmsg.k==='ok'?' ok':'')+'">'+(lmsg?lmsg.t:'<b>Your move.</b> Play the next move for '+side2+'.')+prev+'</div>'}
+ h+='</div>';
+ if(n>1)h+='<div class="card"><h3>Moves</h3><div class="chips">'+l.mv.map((m,i)=>{const shown=!quiz||i<lidx;return'<button class="chip'+(i===lidx-1?' cur':'')+(shown?'':' dim')+'" data-act="jump" data-i="'+(i+1)+'"'+(quiz&&!shown?' disabled':'')+'>'+(shown?lbl(l,i):'· · ·')+'</button>'}).join('')+'</div></div>';
+ side.innerHTML=h;renderActions()}
+const lineCtl={enabled:()=>{if(view!=='learn'||lphase!=='lesson'||curItem().kind!=='line'||!quiz||done)return false;const l=curLine();return lidx<l.mv.length&&l.mv[lidx].color===l.learn&&G.turn()===l.learn},
  can:p=>p.color===curLine().learn,promo:false,
  move:m=>{const l=curLine(),exp=l.mv[lidx];
-  if(m.from===exp.from&&m.to===exp.to){lidx++;showIdx(true);lmsg={k:'ok',t:'<b>Correct, '+lbl(l,lidx-1)+'.</b> '+l.moves[lidx-1][1]};hintStep=0;if(lidx>=l.mv.length)done=true;else quizAdvance();renderLine()}
-  else{miss++;lmsg={k:'bad',t:'<b>Not the move for this line.</b> It may be playable, but this line has a different idea. Try again or ask for a hint.'};paint();bwrap.classList.remove('shake');void bwrap.offsetWidth;bwrap.classList.add('shake');renderLine()}}};
+  if(m.from===exp.from&&m.to===exp.to){lidx++;showIdx(true);lmsg={k:'ok',t:'<b>Correct, '+lbl(l,lidx-1)+'.</b> '+l.moves[lidx-1][1]};hintStep=0;if(lidx>=l.mv.length){done=true;markDone()}else quizAdvance();renderLine()}
+  else{miss++;lmsg={k:'bad',t:'<b>Not the move for this lesson.</b> It may be playable, but this lesson has a different idea. Try again or tap Hint.'};paint();bwrap.classList.remove('shake');void bwrap.offsetWidth;bwrap.classList.add('shake');renderLine()}}};
 function lineAct(a,d){const l=curLine();
- if(a==='line'){li=+d.i;resetLine()}else if(a==='mode'){quiz=d.q==='1';resetLine()}
- else if(a==='next')stepTo(lidx+1);else if(a==='back')stepTo(lidx-1);else if(a==='jump'){if(!quiz)stepTo(+d.i)}else if(a==='reset')resetLine();
+ if(a==='next')stepTo(lidx+1);else if(a==='back')stepTo(lidx-1);else if(a==='jump'){if(!quiz)stepTo(+d.i)}else if(a==='reset')resetLine();
  else if(a==='auto'){if(autoId){clearInterval(autoId);autoId=null;renderLine()}else{if(lidx>=l.mv.length){lidx=0;showIdx()}autoId=setInterval(()=>{if(lidx>=curLine().mv.length){clearInterval(autoId);autoId=null;renderLine();return}stepTo(lidx+1)},1600);renderLine()}}
  else if(a==='hint'){const e=l.mv[lidx];if(!e)return;if(!hintStep){ui.hint=[e.from];hintStep=1;lmsg={k:'info',t:'<b>Hint.</b> Look at the highlighted '+NAME[e.piece]+'.'}}else{ui.hint=[e.from,e.to];hintStep=0;lmsg={k:'info',t:'<b>The move is '+lbl(l,lidx)+'.</b> '+l.moves[lidx][1]}}paint();renderLine()}}
-const LM={pieces:{enter(){ui.flip=false;pTok++;ctl=pieceCtl;loadPiece()},act(a,d){if(a==='tab')goLearn(d.m);else if(a==='piece'){pi=+d.i;pTok++;loadPiece()}}}};
-['openings','defenses','mates','tactics'].forEach(k=>LM[k]={enter(){lc=k;li=0;quiz=false;ctl=lineCtl;resetLine()},act(a,d){if(a==='tab')goLearn(d.m);else lineAct(a,d)}});
-function goLearn(m){lclear();lmode=m;LM[m].enter()}
-document.addEventListener('keydown',e=>{if(view!=='learn'||lmode==='pieces'||quiz)return;if(e.target.closest&&e.target.closest('input,select'))return;if(e.key==='ArrowRight')stepTo(lidx+1);else if(e.key==='ArrowLeft')stepTo(lidx-1)});
+/* checkmate drills: the lone king runs for the middle, and a small search suggests moves when asked */
+const VALD={p:1,n:3,b:3,r:5,q:9,k:0};
+const sqf=s=>s.charCodeAt(0)-97,sqr=s=>+s[1]-1;
+const cheb=(a,b)=>Math.max(Math.abs(sqf(a)-sqf(b)),Math.abs(sqr(a)-sqr(b)));
+const edgeD=s=>Math.max(Math.abs(sqf(s)-3.5),Math.abs(sqr(s)-3.5));
+function dFind(c,col,type){const b=c.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(p&&p.color===col&&p.type===type)return'abcdefgh'[f]+(8-r)}return null}
+function dMat(c){let s=0;for(const row of c.board())for(const p of row)if(p&&p.color==='w')s+=VALD[p.type];return s}
+// squares White attacks; the black king does not block sliding pieces, since it cannot step back along a check line
+function dAtt(b){const A=new Uint8Array(64),on=(r,f)=>r>=0&&r<8&&f>=0&&f<8;
+ const ray=(r,f,dr,df)=>{r+=dr;f+=df;while(on(r,f)){A[r*8+f]=1;const p=b[r][f];if(p&&!(p.color==='b'&&p.type==='k'))break;r+=dr;f+=df}};
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(!p||p.color!=='w')continue;
+  if(p.type==='p'){if(on(r-1,f-1))A[(r-1)*8+f-1]=1;if(on(r-1,f+1))A[(r-1)*8+f+1]=1}
+  else if(p.type==='n'){for(const[a,c]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])if(on(r+a,f+c))A[(r+a)*8+f+c]=1}
+  else if(p.type==='k'){for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)if((a||c)&&on(r+a,f+c))A[(r+a)*8+f+c]=1}
+  else{if(p.type!=='b')for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])ray(r,f,a,c);if(p.type!=='r')for(const[a,c]of[[1,1],[1,-1],[-1,1],[-1,-1]])ray(r,f,a,c)}}
+ return A}
+// how many squares the lone king could ever reach without stepping onto an attacked square (the size of its box)
+function dArea(c){const b=c.board(),A=dAtt(b);let k=-1;for(let i=0;i<64;i++){const p=b[i>>3][i&7];if(p&&p.color==='b'&&p.type==='k')k=i}if(k<0)return 0;
+ const seen=new Uint8Array(64),st=[k];seen[k]=1;let n=0;while(st.length){const i=st.pop();n++;const r=i>>3,f=i&7;
+  for(let a=-1;a<=1;a++)for(let d=-1;d<=1;d++){const rr=r+a,ff=f+d;if((a||d)&&rr>=0&&rr<8&&ff>=0&&ff<8){const j=rr*8+ff;if(!seen[j]&&!A[j]){const p=b[rr][ff];if(!p||p.color==='b'){seen[j]=1;st.push(j)}else if(p.color==='w'){seen[j]=1;n++}}}}}
+ return n}
+function dPawnGoal(c){const b=c.board();let best=null;for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(p&&p.color==='w'&&p.type==='p'&&(!best||r<best.r))best={r:r,f:f}}return best?'abcdefgh'[best.f]+'8':null}
+function dDefend(c){const ms=c.moves({verbose:true});let best=null,bv=-1e9;const goal=dPawnGoal(c);
+ for(const m of ms){c.move({from:m.from,to:m.to});let v=Math.random()*3-edgeD(m.to)*8+dArea(c)*2;if(m.captured)v+=1000;if(goal)v-=cheb(m.to,goal)*12;c.undo();if(v>bv){bv=v;best=m}}return best}
+function dScore(c,mat){const m=dMat(c);if(m<mat)return -1e5;const bk=dFind(c,'b','k'),wk=dFind(c,'w','k');let pv=0;const b=c.board();
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(p&&p.color==='w'&&p.type==='p'){const s='abcdefgh'[f]+(8-r);pv+=(6-r)*40;if(cheb(s,bk)<=1&&cheb(s,wk)>1)pv-=600;pv-=cheb(s,wk)*4}}
+ if(pv)return m*200+pv;
+ return m*200-dArea(c)*12+edgeD(bk)*4-cheb(bk,wk)*5}
+const dKey=f=>f.split(' ').slice(0,2).join(' ');
+function dHint(fen,seen){const c=new Chess(fen),mat=dMat(c);let best=null,bv=-1e9;
+ for(const m of c.moves({verbose:true})){c.move({from:m.from,to:m.to,promotion:'q'});let v;
+  if(c.in_checkmate())v=1e7;else if(c.in_stalemate()||c.insufficient_material())v=-1e7;
+  else{let w=1e9;for(const r of c.moves({verbose:true})){c.move({from:r.from,to:r.to});const s=dScore(c,mat)-(seen&&seen.has(dKey(c.fen()))?400:0);c.undo();if(s<w)w=s}v=w+Math.random()}
+  c.undo();if(v>bv){bv=v;best=m}}return best}
+const DS={over:null,busy:false,tok:0,seen:new Set()};
+const dWhite=()=>Math.ceil(G.history().length/2);
+function drillReset(){const d=curItem().d;DS.tok++;DS.over=null;DS.busy=false;lmsg=null;ui.flip=false;setPos(d.fen);DS.seen=new Set([dKey(G.fen())]);renderDrill()}
+function drillEnd(){const d=curItem().d,h=G.history({verbose:true}),lm=h[h.length-1];
+ if(G.in_checkmate()){DS.over='mate';markDone();const n=dWhite();lmsg={k:'ok',t:'<b>Checkmate in '+n+' '+(n===1?'move':'moves')+'!</b> '+(n<=d.par?'That is as quick as a strong player.':'Strong players need about '+d.par+'. Tap Again to try to beat that.')};mateFx();return true}
+ if(G.in_stalemate()){DS.over='stale';lmsg={k:'bad',t:'<b>Stalemate, so it is a draw.</b> The king was not in check but had no safe square to go to. Always leave it one move until you can mate. Tap Undo to try another move.'};return true}
+ if(G.insufficient_material()){DS.over='lost';lmsg={k:'bad',t:'<b>The king took your '+(lm&&lm.captured?NAME[lm.captured]:'piece')+'.</b> Now checkmate is impossible. Keep your pieces guarded or far from the enemy king. Tap Undo to go back.'};return true}
+ if(G.in_threefold_repetition()){DS.over='draw';lmsg={k:'bad',t:'<b>That is a draw.</b> The same position came up three times. Tap Undo and try a move that makes the king\'s box smaller.'};return true}
+ return false}
+const dWait=ms=>new Promise(r=>ltm.push(setTimeout(r,ms)));
+const drillCtl={enabled:()=>view==='learn'&&lphase==='lesson'&&curItem().kind==='drill'&&!DS.over&&!DS.busy&&G.turn()==='w',can:p=>p.color==='w',promo:false,
+ move:async m=>{const before=G.fen(),x=G.move(m);if(!x)return;const t=++DS.tok;DS.busy=true;lmsg=null;hintStep=0;ui.hint=[];ui.last=[x.from,x.to];renderDrill();await fxMove(x,before);if(t!==DS.tok)return;DS.seen.add(dKey(G.fen()));
+  if(drillEnd()){DS.busy=false;paint();renderDrill();return}
+  await dWait(300);if(t!==DS.tok)return;const r=dDefend(new Chess(G.fen()));const b2=G.fen(),y=G.move({from:r.from,to:r.to});ui.last=[y.from,y.to];await fxMove(y,b2);if(t!==DS.tok)return;
+  DS.seen.add(dKey(G.fen()));drillEnd();DS.busy=false;paint();renderDrill()}};
+function drillAct(a){
+ if(a==='dreset'){drillReset();return}
+ if(a==='dundo'){if(DS.busy||!G.history().length)return;DS.tok++;G.undo();if(G.turn()==='b'&&G.history().length)G.undo();DS.over=null;lmsg=null;const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;ui.hint=[];ui.sel=null;ui.targets=[];paint();renderDrill();return}
+ if(a==='dhint'){if(DS.busy||DS.over)return;const m=dHint(G.fen(),DS.seen);if(!m)return;const c=new Chess(G.fen()),a0=dArea(c);c.move({from:m.from,to:m.to,promotion:'q'});
+  const why=c.in_checkmate()?'It is checkmate!':m.piece==='p'?'Keep running. The king cannot catch the pawn.':m.piece==='k'?'Bring your king closer. It has to help with the mate.':dArea(c)<a0?'It makes the king\'s box smaller.':c.in_check()?'The check pushes the king back.':'It keeps your pieces safe while you get ready.';
+  ui.sel=null;ui.targets=[];ui.hint=[m.from,m.to];lmsg={k:'info',t:'<b>Try '+m.san+'.</b> '+why};paint();renderDrill()}}
+function renderDrill(){const it=curItem(),d=it.d,n=dWhite();
+ let h=lessonHead(it)+'<p>'+d.why+'</p><ol class="steps">'+d.tips.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
+ h+='<div class="note'+(lmsg&&lmsg.k==='ok'?' ok':lmsg&&lmsg.k==='bad'?' bad':'')+'" style="margin-top:12px">'+(lmsg?lmsg.t:DS.busy?'The king is looking for a way out…':n?'<b>Your move.</b> Moves so far: '+n+'.':'<b>You are White.</b> Checkmate the king. Strong players need about '+d.par+' moves.')+'</div></div>';
+ side.innerHTML=h;renderActions()}
+document.addEventListener('keydown',e=>{if(view!=='learn'||lphase!=='lesson'||!curItem()||curItem().kind!=='line'||quiz)return;if(e.target.closest&&e.target.closest('input,select'))return;if(e.key==='ArrowRight')stepTo(lidx+1);else if(e.key==='ArrowLeft')stepTo(lidx-1)});
 
 /* ===== player profiles, level badges and level-ups (saved in this browser) ===== */
 const BADGES=[
@@ -1366,7 +1509,7 @@ document.addEventListener('keydown',e=>{if(view!=='play'||GM.phase!=='review'||(
 
 /* ===== switching between Play and Learn ===== */
 function setView(v){if(v===view)return;
- if(v==='learn'){const c=GM.clock;if(c&&c.run&&!GM.over)c[c.run]-=performance.now()-c.t;view='learn';document.body.classList.add('learn');document.body.classList.remove('setup','ingame');$('#over').hidden=true;$('#promo').hidden=true;G=learnG;goLearn(lmode)}
+ if(v==='learn'){const c=GM.clock;if(c&&c.run&&!GM.over)c[c.run]-=performance.now()-c.t;view='learn';document.body.classList.add('learn');document.body.classList.remove('setup','ingame');$('#over').hidden=true;$('#promo').hidden=true;G=learnG;goLearn()}
  else{lclear();view='play';document.body.classList.remove('learn');ctl=playCtl;if(GM.phase==='review'){G=RV.g;rvShow(false);renderPlay();$('#navPlay').setAttribute('aria-current','true');$('#navLearn').setAttribute('aria-current','false');return}G=GM.g;const c=GM.clock;if(c&&c.run)c.t=performance.now();
   ui.flip=flipFor(GM.cfg);
   ui.sel=null;ui.targets=[];ui.hint=[];ui.hide.clear();const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;ui.marks=[];const r=GM.list[GM.list.length-1];if(r&&r.rating)ui.marks.push({t:'badge',sq:r.to,key:r.rating});
@@ -1379,7 +1522,7 @@ ctl=playCtl;G=GM.g;paint();renderPlay();
 const ld=$('#load');ld.classList.add('ready');$('#loadMsg').textContent='Pick sound or quiet. You can change it any time at the top.';
 function enter(sound){prefs.sound=sound;savePrefs();sndIcon();if(sound){audio();SND.chime()}ld.classList.add('gone');setTimeout(()=>ld.hidden=true,450)}
 $('#goSound').onclick=()=>enter(true);$('#goMute').onclick=()=>enter(false);
-window.__hc={PF:PF,curPF:curPF,ui:ui,GM:GM,RV:RV,startReview:startReview,moveAcc:moveAcc,rvGo:rvGo,analyze:analyze,pickMove:pickMove,detect:detect,rateMove:rateMove,LINES:LINES,startGame:startGame,commit:commit,OL:OL,olRecv:olRecv,olNew:olNew,olJoin:olJoin,olKind:olKind,get G(){return G}};
+window.__hc={PF:PF,DS:DS,dHint:dHint,lessonsOf:lessonsOf,learnState:()=>({lcat:lcat,lphase:lphase,lii:lii,quiz:quiz,done:done,lidx:lidx}),curPF:curPF,ui:ui,GM:GM,RV:RV,startReview:startReview,moveAcc:moveAcc,rvGo:rvGo,analyze:analyze,pickMove:pickMove,detect:detect,rateMove:rateMove,LINES:LINES,startGame:startGame,commit:commit,OL:OL,olRecv:olRecv,olNew:olNew,olJoin:olJoin,olKind:olKind,get G(){return G}};
 }
 </script>
 </body>
