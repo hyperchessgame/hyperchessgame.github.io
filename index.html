@@ -67,6 +67,7 @@ main{max-width:1240px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-ri
 .lrow .chev{flex:none;color:var(--muted);font-size:22px;line-height:1}
 .lgrp{margin:12px 2px 2px;font-size:13px;font-weight:600;color:var(--muted)}.lrows .lgrp:first-child{margin-top:0}
 .steps{margin:8px 0 0;padding-left:22px}.steps li{margin:4px 0}
+.check{list-style:none;margin:10px 0 0;padding:0}.check li{display:flex;gap:8px;align-items:center;margin:5px 0}.check li span{width:20px;text-align:center;color:var(--muted,#888)}.check li.ok span{color:#5cb030;font-weight:700}.check li.ok{opacity:.75}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .bcol{display:flex;flex-direction:column;gap:8px;width:100%;max-width:min(640px,max(330px,calc(100vh - 240px)));max-width:min(640px,max(330px,calc(100dvh - 240px)));justify-self:center}
 @media(max-width:940px){body.setup .bcol{display:none}}
 .pbar{display:flex;align-items:center;gap:10px;min-height:46px}
@@ -319,7 +320,7 @@ const RATE={
 
 /* ===== saved preferences (this browser only) ===== */
 const store={get(k,d){try{const v=localStorage.getItem('hyperchess.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hyperchess.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('hyperchess.'+k)}catch(e){}}};
-const VERSION='1.4';
+const VERSION='1.5';
 const prefs=Object.assign({theme:'dark',sound:false,board:'green',anim:'all',alerts:true,flipEach:true,mode:'cpu',color:'w',opp:0,level:3,time:'10',p1:'Player 1',p2:'Player 2',wOpp:1,wLvl:6,bOpp:0,bLvl:6},store.get('prefs',{}));
 const savePrefs=()=>store.set('prefs',prefs);
 document.body.dataset.board=prefs.board;
@@ -800,7 +801,7 @@ function renderSetup(){
  else if(prefs.mode==='pass')h+='<p class="muted small" style="margin:0">Two people share this phone and take turns.</p><div class="grid2"><label class="f">White<input type="text" data-txt="p1" maxlength="20" value="'+esc(prefs.p1)+'"></label><label class="f">Black<input type="text" data-txt="p2" maxlength="20" value="'+esc(prefs.p2)+'"></label></div><label class="ck"><input type="checkbox" data-ck="flipEach"'+(prefs.flipEach?' checked':'')+'> Flip the board after each move</label>'+timeSel();
  else if(prefs.mode==='online')h+=onlineSetup();
  else h+='<div><h3>White</h3>'+oppPick('wOpp',prefs.wOpp)+'<div style="margin-top:8px">'+lvlPick('wLvl',prefs.wLvl)+'</div></div><div><h3>Black</h3>'+oppPick('bOpp',prefs.bOpp)+'<div style="margin-top:8px">'+lvlPick('bLvl',prefs.bLvl)+'</div></div>'+timeSel();
- if(prefs.mode!=='online')h+='<button class="btn pri startbtn" data-act="start">'+(prefs.mode==='watch'?'Start watching':'Start game')+'</button>';h+='</div>'+profileCard()+settingsCard();
+ if(prefs.mode!=='online')h+='<button class="btn pri startbtn" data-act="start">'+(prefs.mode==='watch'?'Start watching':'Start game')+'</button>';h+='</div>'+(prefs.mode==='watch'?'':profileCard())+settingsCard();
  side.innerHTML=h}
 function rdot(k){const R=RATE[k];return R?'<span class="dot" style="background:'+R.col+'" title="'+R.label+'">'+R.sym+'</span>':''}
 function renderGame(){
@@ -1234,17 +1235,20 @@ const DRILLS=[
  {name:'Make a queen, then mate',fen:'8/k7/8/8/8/8/6P1/6K1 w - - 0 1',par:16,why:'Win the race: run the pawn to the last row, make a queen, then use the queen and king mate.',
   tips:['The enemy king is too far away to catch the pawn, so push it every move.','On the last row the pawn becomes a queen.','Then box the king in with the queen and bring your king to finish.']}
 ];
-const CAT={pieces:{h:'Piece moves',s:'How each piece moves',t:'Tap a piece, then try its move on the board.',i:'♟'},
- mates:{h:'Checkmates',s:'Mate with every piece',t:'First mate a lone king yourself, then learn famous patterns to spot in your games.',i:'♚'},
- tactics:{h:'Tactics',s:'Forks, pins, skewers',t:'Watch each trick, then try it yourself.',i:'♞'},
- openings:{h:'Openings',s:'Start well as White',t:'Watch each line move by move, then tap Quiz me and play the moves yourself.',i:'♙'},
- defenses:{h:'Defenses',s:'Best replies as Black',t:'You are Black. White moves first, and you learn the best replies.',i:'♜'}};
+const CAT={pieces:{h:'Piece moves',s:'How each piece moves',t:'Tap a piece and try its moves, then take every pawn in the fewest moves.',i:'♟'},
+ mates:{h:'Checkmates',s:'Mate with every piece',t:'Mate a lone king yourself, solve mate-in-2 puzzles, then learn famous patterns to spot in your games.',i:'♚'},
+ tactics:{h:'Tactics',s:'Forks, pins, skewers',t:'Watch each trick, then find tricks yourself against the computer.',i:'♞'},
+ openings:{h:'Openings',s:'Start well as White',t:'Watch each line and quiz yourself, then play an opening against the computer with a checklist.',i:'♙'},
+ defenses:{h:'Defenses',s:'Best replies as Black',t:'You are Black. Learn the best replies, stop White\'s threats, then defend a whole opening.',i:'♜'}};
 const LORDER=['pieces','mates','tactics','openings','defenses'];
 const LCACHE={};
 function lessonsOf(k){if(LCACHE[k])return LCACHE[k];let L;
- if(k==='pieces')L=P.map(p=>({kind:'piece',name:p.k,sub:p.val,p:p}));
- else if(k==='mates')L=DRILLS.map(d=>({kind:'drill',name:d.name,sub:'Practice against a running king',d:d,group:'Mate the king yourself'})).concat(LINES.mates.map(l=>({kind:'line',name:l.name,sub:MTAG[l.name]||'',line:l,group:'Patterns to spot'})));
- else L=LINES[k].map(l=>({kind:'line',name:l.name,sub:l.mv.length+(l.mv.length===1?' move':' moves'),line:l}));
+ const dr=(arr,g)=>arr.map(d=>({kind:'drill',name:d.name,sub:d.sub,d:d,group:g})),ln=(g)=>LINES[k].map(l=>({kind:'line',name:l.name,sub:l.mv.length+(l.mv.length===1?' move':' moves'),line:l,group:g}));
+ if(k==='pieces')L=P.map(p=>({kind:'piece',name:p.k,sub:p.val,p:p,group:'How each piece moves'})).concat(dr(GRABS,'Pawn grab challenges'));
+ else if(k==='mates')L=DRILLS.map(d=>({kind:'drill',name:d.name,sub:'Practice against a running king',d:d,group:'Mate the king yourself'})).concat(dr(MPUZ,'Find the mate'),LINES.mates.map(l=>({kind:'line',name:l.name,sub:MTAG[l.name]||'',line:l,group:'Patterns to spot'})));
+ else if(k==='tactics')L=ln('Watch the trick').concat(dr(TDRILLS,'Find it yourself'));
+ else if(k==='openings')L=ln('Learn the moves').concat(dr(OPLANS,'Play it yourself'));
+ else L=ln('Learn the moves').concat(dr(HOLDS,'Stop the threat'),dr(DPLANS,'Play it yourself'));
  return LCACHE[k]=L}
 let lcat='pieces',lphase='pick',lii=0,pTok=0,lidx=0,quiz=false,miss=0,done=false,lmsg=null,hintStep=0,autoId=null,ltm=[];
 const ldone=store.get('learnDone',null)||{};
@@ -1280,7 +1284,7 @@ function learnBar(){if(lphase!=='lesson'||!curItem())return'';const it=curItem()
   else if(done)r=back+ab('reset','Again','again')+ab('lnext','Next lesson','next',{cls:'pri',dis:last});
   else r=back+ab('hint',hintStep?'Show':'Hint','hint',{aria:hintStep?'Show the move':'Give me a hint'})+ab('reset','Restart','again')+ab('watch','Watch','review',{aria:'Watch the line'})}
  else{const h=G.history().length;
-  if(DS.over==='mate')r=back+ab('dreset','Again','again')+ab('lnext','Next lesson','next',{cls:'pri',dis:last});
+  if(DS.over==='mate'||DS.over==='win')r=back+ab('dreset','Again','again')+ab('lnext','Next lesson','next',{cls:'pri',dis:last});
   else if(DS.over)r=back+ab('dundo','Undo','undo',{dis:!h,cls:'pri'})+ab('dreset','Restart','again');
   else r=back+ab('dhint','Hint','hint',{dis:DS.busy})+ab('dundo','Undo','undo',{dis:DS.busy||!h})+ab('dreset','Restart','again')}
  return'<div class="abar">'+r+'</div>'}
@@ -1359,30 +1363,219 @@ function dHint(fen,seen){const c=new Chess(fen),mat=dMat(c);let best=null,bv=-1e
   if(c.in_checkmate())v=1e7;else if(c.in_stalemate()||c.insufficient_material())v=-1e7;
   else{let w=1e9;for(const r of c.moves({verbose:true})){c.move({from:r.from,to:r.to});const s=dScore(c,mat)-(seen&&seen.has(dKey(c.fen()))?400:0);c.undo();if(s<w)w=s}v=w+Math.random()}
   c.undo();if(v>bv){bv=v;best=m}}return best}
-const DS={over:null,busy:false,tok:0,seen:new Set()};
-const dWhite=()=>Math.ceil(G.history().length/2);
-function drillReset(){const d=curItem().d;DS.tok++;DS.over=null;DS.busy=false;lmsg=null;ui.flip=false;setPos(d.fen);DS.seen=new Set([dKey(G.fen())]);renderDrill()}
-function drillEnd(){const d=curItem().d,h=G.history({verbose:true}),lm=h[h.length-1];
- if(G.in_checkmate()){DS.over='mate';markDone();const n=dWhite();lmsg={k:'ok',t:'<b>Checkmate in '+n+' '+(n===1?'move':'moves')+'!</b> '+(n<=d.par?'That is as quick as a strong player.':'Strong players need about '+d.par+'. Tap Again to try to beat that.')};mateFx();return true}
- if(G.in_stalemate()){DS.over='stale';lmsg={k:'bad',t:'<b>Stalemate, so it is a draw.</b> The king was not in check but had no safe square to go to. Always leave it one move until you can mate. Tap Undo to try another move.'};return true}
- if(G.insufficient_material()){DS.over='lost';lmsg={k:'bad',t:'<b>The king took your '+(lm&&lm.captured?NAME[lm.captured]:'piece')+'.</b> Now checkmate is impossible. Keep your pieces guarded or far from the enemy king. Tap Undo to go back.'};return true}
- if(G.in_threefold_repetition()){DS.over='draw';lmsg={k:'bad',t:'<b>That is a draw.</b> The same position came up three times. Tap Undo and try a move that makes the king\'s box smaller.'};return true}
+/* ===== practice drills for every topic (1.5) ===== */
+const PV={p:1,n:3,b:3,r:5,q:9,k:0};
+const dT=d=>d.type||'king',dS=d=>d.side||'w';
+function bal(c,side){let s=0;for(const row of c.board())for(const p of row)if(p)s+=(p.color===side?1:-1)*PV[p.type];return s}
+// material once the side to move has made every capture worth making, so a trade halfway done counts as done
+function matQ(c,side,d){const stand=bal(c,side);if(!d)return stand;const me=c.turn()===side;let best=stand;
+ for(const m of c.moves({verbose:true})){if(!m.captured&&!m.promotion)continue;c.move({from:m.from,to:m.to,promotion:'q'});const v=matQ(c,side,d-1);c.undo();if(me?v>best:v<best)best=v}
+ return best}
+function pcount(c,side){const n={};for(const row of c.board())for(const p of row)if(p&&p.color===side)n[p.type]=(n[p.type]||0)+1;return n}
+function missing(c0,c,side){const a=pcount(c0,side),b=pcount(c,side),out=[];for(const t of'qrbnp')for(let i=0;i<(a[t]||0)-(b[t]||0);i++)out.push(t);return out}
+const nameList=ts=>{const w=ts.map(t=>(t==='p'&&ts.filter(x=>x==='p').length>1)?null:'the '+NAME[t]);const pawns=ts.filter(x=>x==='p').length;const l=w.filter(Boolean);if(pawns>1)l.push(pawns+' pawns');return l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0]||''};
+// best move for the side to move: a short search that also sees checkmates
+function eBest(fen,depth,noise){const c=new Chess(fen);let best=null,bv=-Infinity;
+ for(const m of ordered(c)){c.move(mv(m));let v=c.in_checkmate()?100000:(c.in_stalemate()||c.insufficient_material())?0:-search(c,depth-1,-Infinity,Infinity,true);c.undo();if(noise)v+=Math.random()*noise;if(v>bv){bv=v;best=m}}
+ return best}
+const fenTurn=(f,t)=>{const p=f.split(' ');p[1]=t;p[3]='-';return p.join(' ')};
+
+/* pawn grab: one piece takes every pawn; the pawns never move */
+const GD={n:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],k:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]],b:[[1,1],[1,-1],[-1,1],[-1,-1]]};GD.q=GD.k;
+const i2s=i=>'abcdefgh'[i&7]+(8-(i>>3)),s2i=s=>(8-+s[1])*8+(s.charCodeAt(0)-97);
+function gState(fen){const c=new Chess(fen),b=c.board();let pc=null;const pw=[];
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(!p)continue;if(p.color==='w')pc={i:r*8+f,t:p.type};else if(p.type==='p')pw.push(r*8+f)}
+ return{pc:pc,pw:pw}}
+function gGuard(pw,m){const A=new Uint8Array(64);pw.forEach((i,j)=>{if(!(m>>j&1))return;const r=i>>3,f=i&7;if(r<7){if(f>0)A[(r+1)*8+f-1]=1;if(f<7)A[(r+1)*8+f+1]=1}});return A}
+function gMoves(t,i,pw,m){const occ=new Int8Array(64).fill(-1);pw.forEach((s,j)=>{if(m>>j&1)occ[s]=j});const out=[],r=i>>3,f=i&7,slide=t!=='n'&&t!=='k';
+ for(const[a,c]of GD[t]){let y=r+a,x=f+c;while(y>=0&&y<8&&x>=0&&x<8){const s=y*8+x;out.push({to:s,j:occ[s]});if(occ[s]>=0||!slide)break;y+=a;x+=c}}
+ return out}
+// shortest way to take every pawn without stepping where a pawn could take you (when safe is on, and always for a king)
+function gSolve(t,i,pw,m,safe){if(!m)return{n:0,path:[]};const key=(i,m)=>m*64+i,prev=new Map([[key(i,m),-1]]);let q=[[i,m]];
+ while(q.length){const nq=[];for(const[ci,cm]of q){for(const x of gMoves(t,ci,pw,cm)){const nm=x.j>=0?cm&~(1<<x.j):cm;if((safe||t==='k')&&gGuard(pw,nm)[x.to])continue;const k=key(x.to,nm);if(prev.has(k))continue;prev.set(k,key(ci,cm));
+   if(!nm){const path=[];let c=k;while(c!==-1){path.unshift(c%64);c=prev.get(c)}return{n:path.length-1,path:path}}nq.push([x.to,nm])}}q=nq}
+ return null}
+function gNow(){const s=gState(G.fen()),d=curItem().d;const S0=gState(d.fen);let m=0;S0.pw.forEach((sq,j)=>{if(s.pw.indexOf(sq)>=0)m|=1<<j});return{t:s.pc.t,i:s.pc.i,pw:S0.pw,m:m,safe:!!d.safe}}
+const GRABS=[
+ {name:'Rook grab',type:'grab',fen:'8/6p1/p7/8/3p4/6p1/8/R7 w - - 0 1',why:'Your rook takes the pawns. They never move, so the only question is the shortest route.',
+  tips:['A rook moves any distance along a row or a column.','It stops when it captures, so plan which pawn comes next.','Try to take each pawn from a square that lines you up with another one.']},
+ {name:'Bishop grab',type:'grab',fen:'8/4p3/1p6/6p1/5p2/8/3p4/2B5 w - - 0 1',why:'A bishop stays on one color forever, so all these pawns sit on dark squares.',
+  tips:['The bishop moves any distance along a diagonal.','Look for diagonals that line up two pawns.','Your path may zigzag: a long diagonal, then a short one back.']},
+ {name:'Knight grab',type:'grab',fen:'8/8/3p4/2p3p1/4p3/8/3p4/1N6 w - - 0 1',why:'Knights hop in an L. Squares that look close can take three jumps, and far ones can take one.',
+  tips:['A knight always lands on the other color from where it started.','From b1 it reaches a3, c3 and d2.','Count jumps before you go: the shortest way is not always the obvious one.']},
+ {name:'Queen hunt, stay safe',type:'grab',safe:true,fen:'8/1p4p1/2p5/8/4p1p1/3p4/8/3Q4 w - - 0 1',why:'Now the pawns fight back. A pawn takes one square diagonally down, so never land on a square a pawn can take.',
+  tips:['A black pawn guards the two squares diagonally in front of it, toward your side.','Take the pawn that guards another one first.','If the queen gets taken, tap Undo and pick a different order.']},
+ {name:'Knight hunt, stay safe',type:'grab',safe:true,fen:'8/8/2p5/3p2p1/5p2/8/8/6N1 w - - 0 1',why:'The knight has to sneak up on pawns that guard each other.',
+  tips:['Check every landing square: can a pawn take you there?','Start with a pawn that nothing guards.','Each pawn you take frees up squares it was guarding.']},
+ {name:'King walk',type:'grab',safe:true,fen:'8/8/8/7p/1p4p1/2p2p2/8/4K3 w - - 0 1',why:'Your king cannot step onto a guarded square at all, so it has to take the pawns in the right order.',
+  tips:['A pawn guarded by another pawn cannot be taken by the king yet.','Find the pawn at the end of each chain and start there.','Walk around the guarded squares, not through them.']}
+];
+GRABS.forEach(d=>{const s=gState(d.fen);const r=gSolve(s.pc.t,s.pc.i,s.pw,(1<<s.pw.length)-1,!!d.safe);d.par=r?r.n:0;d.sub=d.safe?'Take every pawn without getting taken':'Take every pawn';
+ d.task='<b>Take all '+s.pw.length+' pawns.</b> The best route takes '+d.par+' moves.'+(d.safe?' Never land where a pawn can take you.':'')});
+
+/* tactics you find yourself: win material against a computer that defends */
+const TDRILLS=[
+ {name:'Royal fork',tag:'Knight fork',type:'win',fen:'4k3/1q3ppp/8/8/4N3/8/5PPP/6K1 w - - 0 1',gain:5,max:2,
+  task:'<b>You are White.</b> Win the queen within 2 moves.',why:'A knight check that also hits the queen is called a royal fork. The king has to move, and the queen falls.',
+  tips:['Look for a knight jump that gives check.','From the same square the knight should also hit the queen.','After the king moves, take the queen.']},
+ {name:'Pin the queen',tag:'Pin',type:'win',fen:'6k1/6pp/4q3/8/8/1P6/P3BPPP/6K1 w - - 0 1',gain:5,max:2,
+  task:'<b>You are White.</b> Win the queen within 2 moves.',why:'The queen and the king sit on the same diagonal. Put a bishop on it and the queen cannot step away.',
+  tips:['Find the diagonal that runs through the queen to the king.','Put your bishop on it where a pawn protects it.','If the queen takes your bishop, take the queen back.']},
+ {name:'Skewer the king',tag:'Skewer',type:'win',fen:'8/1q5p/8/3k3B/8/8/PP6/2K5 w - - 0 1',gain:5,max:2,
+  task:'<b>You are White.</b> Win the queen within 2 moves.',why:'Check the king along a line with the queen behind it. When the king steps aside, you take the queen.',
+  tips:['The king and queen share a diagonal.','Check the king along that diagonal from the far side.','When the king moves, the queen is open.']},
+ {name:'Queen fork',tag:'Double attack',type:'win',fen:'r3k3/5ppp/8/8/8/8/5PPP/1Q4K1 w - - 0 1',gain:4,max:2,
+  task:'<b>You are White.</b> Win the rook within 2 moves.',why:'The queen can attack in eight directions at once. A check that also hits a loose rook wins it.',
+  tips:['Look for a queen check that also lines up with the rook in the corner.','Watch out: the rook guards its whole row and column.','The king has to answer the check, so the rook is lost.']},
+ {name:'Discovered check',tag:'Discovered attack',type:'win',fen:'2q1k3/5ppp/8/8/4N3/8/5PPP/4R1K1 w - - 0 1',gain:5,max:2,
+  task:'<b>You are White.</b> Win the queen within 2 moves.',why:'Your rook is aimed at the king, but your own knight is in the way. Move the knight with a threat and the rook gives check.',
+  tips:['Any knight move uncovers a check from the rook.','Pick the knight jump that also attacks the queen.','The king must deal with the check, then you take the queen.']},
+ {name:'Pawn fork',tag:'Pawn fork',type:'win',fen:'6k1/5ppp/2n1b3/8/3PP3/8/5PPP/6K1 w - - 0 1',gain:2,max:2,
+  task:'<b>You are White.</b> Win a piece for a pawn within 2 moves.',why:'Even a pawn can fork. When it attacks two pieces at once, one of them falls.',
+  tips:['Find a pawn push that attacks two pieces.','Make sure the pawn is protected where it lands.','Take whichever piece stays behind.']}
+];
+TDRILLS.forEach(d=>{d.sub=d.tag;d.hd=3;d.od=2});
+
+/* find the mate: puzzles with a defending computer */
+const MPUZ=[
+ {name:'Back rank in 2',type:'mate',fen:'3r2k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1',n:2,why:'Two rooks on an open file beat one defender on the back rank.',tips:['Start with a check on the back rank.','If the rook takes, take it back with check.']},
+ {name:'Smothered in 2',type:'mate',fen:'r6k/6pp/7N/8/8/1Q6/8/6K1 w - - 0 1',n:2,why:'A famous queen sacrifice. It forces Black\'s own rook to block the king\'s last square.',tips:['Check with the queen right next to the king, where the knight guards her.','After the rook takes, the knight finishes.']},
+ {name:'Queen and knight in 2',type:'mate',fen:'6k1/5p1p/6pQ/6N1/8/8/8/6K1 w - - 0 1',n:2,why:'The knight guards two key squares next to the king. The queen uses both.',tips:['Take a pawn next to the king with check.','The king runs one way, and the queen follows with mate.']},
+ {name:'Rook and king in 2',type:'mate',fen:'k7/8/2K5/8/8/8/8/7R w - - 0 1',n:2,why:'In the corner, your king takes away the escape squares and the rook mates on the edge.',tips:['First a quiet king move that takes away squares.','Do not check yet, and do not leave the king without a move (stalemate).','Then the rook mates along the back row.']}
+];
+MPUZ.forEach(d=>{d.max=d.n;d.hd=2*d.n-1;d.od=2*d.n-2;d.sub='Mate in '+d.n;d.task='<b>White to move.</b> Checkmate in '+d.n+' moves, whatever Black does.'});
+
+/* defend: you are Black and the computer attacks */
+const HOLDS=[
+ {name:'Back-rank danger',type:'hold',side:'b',fen:'6k1/5ppp/8/8/8/8/r4PPP/4R1K1 b - - 0 1',max:4,
+  task:'<b>You are Black.</b> White threatens Re8, checkmate on your back row. Stay safe for 4 moves.',why:'Your king is shut in by its own pawns. One rook check on the back row would be mate.',
+  tips:['Give the king an escape square by moving a pawn in front of it.','Or guard your back row with your rook.','Then keep your pieces protected.']},
+ {name:'Dodge the fork',type:'hold',side:'b',fen:'r3k3/7p/8/1N6/8/8/7P/4K3 b - - 0 1',max:3,
+  task:'<b>You are Black.</b> White threatens a knight fork on c7. Keep your rook for 3 moves.',why:'The knight wants to jump to c7 and check your king while it hits your rook.',
+  tips:['Find the square the knight wants to jump to.','Guard it, or move your king or rook so the fork does not work.','Watch out for other knight checks too.']},
+ {name:'Guard h7',type:'hold',side:'b',fen:'5rk1/5ppp/8/7Q/8/3B4/5PPP/6K1 b - - 0 1',max:4,
+  loss:1,task:'<b>You are Black.</b> White threatens Qxh7, checkmate. Keep your king and pieces safe for 4 moves.',why:'The queen and bishop both aim at h7. Two attackers against one defender means mate unless you act.',
+  tips:['Count attackers on h7: queen and bishop. Count defenders: just the king.','Block the bishop\'s diagonal, or chase the queen with a pawn.','Moving the h-pawn opens new holes, so think twice.']}
+];
+HOLDS.forEach(d=>{d.sub='Stop the threat';d.hd=3;d.od=2;d.loss=d.loss||0});
+
+/* play the opening yourself: a checklist to finish against the computer */
+const PITEM={center:'Put a pawn in the center',knights:'Bring out both knights',bishops:'Bring out both bishops',castle:'Castle your king',short:'Castle on the king side'};
+function itemOk(k,c,side,hist){const b=c.board(),at=s=>{const p=b[8-+s[1]][s.charCodeAt(0)-97];return p&&p.color===side?p.type:null},w=side==='w';
+ if(k==='center')return w?(at('e4')==='p'||at('d4')==='p'):(at('e5')==='p'||at('d5')==='p');
+ if(k==='knights')return(w?['b1','g1']:['b8','g8']).every(s=>at(s)!=='n');
+ if(k==='bishops')return(w?['c1','f1']:['c8','f8']).every(s=>at(s)!=='b');
+ if(k==='castle')return hist.some(m=>m.color===side&&(m.flags.indexOf('k')>=0||m.flags.indexOf('q')>=0));
+ if(k==='short')return hist.some(m=>m.color===side&&m.flags.indexOf('k')>=0);
+ return k.split('|').some(x=>at(x.slice(1))===x[0].toLowerCase())}
+const pLabel=k=>PITEM[k]||k.split('|').map(x=>(NAME[x[0].toLowerCase()]||'').replace(/^./,ch=>ch.toUpperCase())+' to '+x.slice(1)).join(' or ').replace(/ or (\w+) to /,' or ');
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const OPLANS=[
+ {name:'Develop and castle',type:'plan',fen:START,max:10,items:['center','knights','bishops','castle'],lvl:4,opp:1,
+  task:'<b>You are White.</b> Finish the checklist within 10 moves, without losing a piece.',why:'The three opening rules: take the center, bring out your knights and bishops, and castle. The computer plays Black.',
+  tips:['Knights before bishops is a good habit.','Do not move the same piece twice without a reason.','Keep the queen at home for now.']},
+ {name:'Italian setup',type:'plan',fen:START,max:8,items:['Pe4','Nf3','Bc4','Pc3','Pd3|Pd4','short'],book:['e5','Nc6','Bc5','Nf6','d6','O-O','a6','h6'],lvl:4,opp:1,
+  task:'<b>You are White.</b> Build the Italian setup within 8 moves.',why:'Play the Italian Game against the computer. You get the setup from the lesson, but Black\'s moves may change.',
+  tips:['Start with e4, Nf3 and Bc4.','c3 and d3 make a solid center.','Castle before you start an attack.']},
+ {name:'London setup',type:'plan',fen:START,max:8,items:['Pd4','Bf4','Pe3','Nf3','Bd3','short'],book:['d5','Nf6','e6','Bd6','O-O','c5','Nc6','b6'],lvl:4,opp:1,
+  task:'<b>You are White.</b> Build the London setup within 8 moves.',why:'The London works against almost anything. Bishop out before e3, then the rest falls into place.',
+  tips:['Play Bf4 before e3, or the bishop gets locked in.','If Black offers to trade bishops, it is fine.','Castle to finish.']}
+];
+const DPLANS=[
+ {name:'Stop the Scholar\'s mate',type:'plan',side:'b',fen:START,max:10,items:['Pe5','knights','castle'],book:['e4','Bc4','Qh5','Qxf7#','Qf3','Qxf7#'],lvl:5,opp:0,
+  task:'<b>You are Black.</b> White goes for a quick mate on f7. Survive, develop and castle within 10 moves.',why:'The computer tries the Scholar\'s mate trap. You know the answer from the lesson.',
+  tips:['After Bc4 and Qh5, f7 is attacked twice.','g6 chases the queen, then Nf6 shuts the door.','Then develop and castle like normal.']},
+ {name:'Develop against 1.d4',type:'plan',side:'b',fen:START,max:12,items:['Pd5','knights','bishops','castle'],book:['d4','c4','Nc3','Nf3'],lvl:4,opp:1,
+  task:'<b>You are Black.</b> Finish the checklist within 12 moves, without losing a piece.',why:'White starts with the Queen\'s Gambit. Meet it with a solid center and quick development.',
+  tips:['d5 claims your share of the center.','If you take on c4, do not try too hard to keep the pawn.','Bring out the bishop on c8 before you play e6, like in the Slav.']}
+];
+OPLANS.concat(DPLANS).forEach(d=>{d.sub='Play it yourself'});
+const DS={over:null,busy:false,tok:0,seen:new Set(),stack:[],n:0,b0:0,c0:null};
+const dWhite=()=>{const d=curItem().d;if(dT(d)==='grab')return DS.n;const s=dS(d);return G.history({verbose:true}).filter(m=>m.color===s).length};
+function dItems(){const d=curItem().d,c=new Chess(d.fen),h=G.history({verbose:true}),done=new Set(),s=dS(d);
+ const chk=k=>{if(!done.has(k)&&itemOk(k,c,s,c.history({verbose:true})))done.add(k)};
+ for(const m of h){c.move({from:m.from,to:m.to,promotion:m.promotion});if(m.color===s)d.items.forEach(chk)}
+ return d.items.map(k=>({k:k,t:pLabel(k),ok:done.has(k)}))}
+function drillReset(){const d=curItem().d;DS.tok++;DS.over=null;DS.busy=false;DS.stack=[];DS.n=0;lmsg=null;ui.flip=dS(d)==='b';setPos(d.fen);DS.seen=new Set([dKey(G.fen())]);DS.c0=new Chess(d.fen);DS.b0=bal(DS.c0,dS(d));
+ renderDrill();if(G.turn()!==dS(d))oppTurn(DS.tok)}
+function dWin(t){DS.over='win';markDone();lmsg={k:'ok',t:t};mateFx()}
+function dFail(t){DS.over='lost';lmsg={k:'bad',t:t+' Tap Undo to try another move.'}}
+function drillEnd(by){const d=curItem().d,t=dT(d),s=dS(d),pm=dWhite();
+ if(t==='king'){const h=G.history({verbose:true}),lm=h[h.length-1];
+  if(G.in_checkmate()){DS.over='mate';markDone();const n=pm;lmsg={k:'ok',t:'<b>Checkmate in '+n+' '+(n===1?'move':'moves')+'!</b> '+(n<=d.par?'That is as quick as a strong player.':'Strong players need about '+d.par+'. Tap Again to try to beat that.')};mateFx();return true}
+  if(G.in_stalemate()){DS.over='stale';lmsg={k:'bad',t:'<b>Stalemate, so it is a draw.</b> The king was not in check but had no safe square to go to. Always leave it one move until you can mate. Tap Undo to try another move.'};return true}
+  if(G.insufficient_material()){DS.over='lost';lmsg={k:'bad',t:'<b>The king took your '+(lm&&lm.captured?NAME[lm.captured]:'piece')+'.</b> Now checkmate is impossible. Keep your pieces guarded or far from the enemy king. Tap Undo to go back.'};return true}
+  if(G.in_threefold_repetition()){DS.over='draw';lmsg={k:'bad',t:'<b>That is a draw.</b> The same position came up three times. Tap Undo and try a move that makes the king\'s box smaller.'};return true}
+  return false}
+ const opp=s==='w'?'Black':'White';
+ if(G.in_checkmate()){if(G.turn()!==s)dWin('<b>Checkmate in '+pm+'!</b> '+(t==='mate'?'You found it.':'Even better than winning material.'));else dFail('<b>Checkmate. '+opp+' got your king.</b>');return true}
+ if(t==='win'&&by==='opp'&&bal(G,s)-DS.b0>=d.gain&&G.insufficient_material()){dWin('<b>You won the material!</b> Only kings and a bishop are left, so the game itself is a draw, but the trick worked.');return true}
+ if(G.in_stalemate()||G.insufficient_material()||G.in_threefold_repetition()){if(t==='hold')dWin('<b>A draw, and your king is safe.</b> When you are defending, that counts as a win.');else dFail('<b>That is a draw.</b>'+(G.in_stalemate()?' The king has no move but is not in check.':''));return true}
+ if(t==='mate'){if(by==='me'&&pm>=d.max){dFail('<b>That is not mate in '+d.n+'.</b> Look for checks: they leave '+opp+' the fewest choices.');return true}return false}
+ if(t==='win'){if(by==='opp'){const g=bal(G,s)-DS.b0;if(g>=d.gain){const won=missing(DS.c0,G,s==='w'?'b':'w'),lost=missing(DS.c0,G,s);dWin('<b>You won '+nameList(won)+(lost.length?' for '+nameList(lost).replace(/^the /,'your '):'')+'!</b> '+(pm<=1?'In one move.':'In '+pm+' moves.'));return true}
+   if(pm>=d.max){dFail('<b>Out of moves, and no material won yet.</b>');return true}}return false}
+ if(t==='hold'){if(by==='opp'){const q=matQ(new Chess(G.fen()),s,4)-DS.b0;if(q<-d.loss){const lost=missing(DS.c0,G,s);dFail(lost.length?'<b>You lost '+nameList(lost).replace(/^the /,'your ')+'.</b>':'<b>'+opp+' wins material now.</b>');return true}
+   if(pm>=d.max){dWin('<b>Safe!</b> You stopped the threat and kept everything for '+pm+' moves.');return true}}return false}
+ if(t==='plan'){const its=dItems();
+  if(by==='me'){const q=matQ(new Chess(G.fen()),s,4)-DS.b0;if(its.every(x=>x.ok)&&q>-3){dWin('<b>Checklist done in '+pm+' moves!</b> '+(q<0?'You are a pawn down, but your pieces are ready.':'Your pieces are out and your king is safe.'));return true}
+   if(pm>=d.max){dFail('<b>Out of moves.</b> '+its.filter(x=>!x.ok).length+' '+(its.filter(x=>!x.ok).length===1?'item is':'items are')+' left on the list.');return true}}
+  else{const q=matQ(new Chess(G.fen()),s,4)-DS.b0;if(q<=-3){const lost=missing(DS.c0,G,s).filter(x=>x!=='p');dFail('<b>'+(lost.length?'You lost '+nameList(lost).replace(/^the /,'your ')+'.':opp+' wins a piece now.')+'</b>');return true}}
+  return false}
  return false}
 const dWait=ms=>new Promise(r=>ltm.push(setTimeout(r,ms)));
-const drillCtl={enabled:()=>view==='learn'&&lphase==='lesson'&&curItem().kind==='drill'&&!DS.over&&!DS.busy&&G.turn()==='w',can:p=>p.color==='w',promo:false,
- move:async m=>{const before=G.fen(),x=G.move(m);if(!x)return;const t=++DS.tok;DS.busy=true;lmsg=null;hintStep=0;ui.hint=[];ui.last=[x.from,x.to];renderDrill();await fxMove(x,before);if(t!==DS.tok)return;DS.seen.add(dKey(G.fen()));
-  if(drillEnd()){DS.busy=false;paint();renderDrill();return}
-  await dWait(300);if(t!==DS.tok)return;const r=dDefend(new Chess(G.fen()));const b2=G.fen(),y=G.move({from:r.from,to:r.to});ui.last=[y.from,y.to];await fxMove(y,b2);if(t!==DS.tok)return;
-  DS.seen.add(dKey(G.fen()));drillEnd();DS.busy=false;paint();renderDrill()}};
-function drillAct(a){
+function oppMove(){const d=curItem().d,t=dT(d);
+ if(t==='king')return dDefend(new Chess(G.fen()));
+ if(t==='plan'){const k=G.history({verbose:true}).filter(m=>m.color!==dS(d)).length,b=d.book&&d.book[k];if(b){const c=new Chess(G.fen()),x=c.move(b);if(x&&x.san===b)return x}return pickMove(G,d.lvl,d.opp)}
+ return eBest(G.fen(),d.od,6)}
+async function oppTurn(t){DS.busy=true;renderDrill();await dWait(350);if(t!==DS.tok)return;const r=oppMove();if(!r){DS.busy=false;drillEnd('opp');paint();renderDrill();return}
+ const b2=G.fen(),y=G.move({from:r.from,to:r.to,promotion:r.promotion||'q'});ui.last=[y.from,y.to];await fxMove(y,b2);if(t!==DS.tok)return;
+ DS.seen.add(dKey(G.fen()));drillEnd('opp');DS.busy=false;paint();renderDrill()}
+async function grabMove(m){const d=curItem().d,before=G.fen(),x=G.move(m);if(!x)return;const t=++DS.tok;DS.stack.push(before);DS.n++;DS.busy=true;lmsg=null;ui.hint=[];ui.last=[x.from,x.to];renderDrill();await fxMove(x,before);if(t!==DS.tok)return;
+ const s=gState(G.fen()),gd=gGuard(s.pw,(1<<s.pw.length)-1);
+ if(d.safe&&x.piece!=='k'&&gd[s2i(x.to)]){const ti=s2i(x.to),from=s.pw.find(i=>(i>>3)+1===(ti>>3)&&Math.abs((i&7)-(ti&7))===1);G.load(fenTurn(G.fen(),'b'));const b2=G.fen(),y=G.move({from:i2s(from),to:x.to});
+  await dWait(250);if(t!==DS.tok)return;ui.last=[y.from,y.to];await fxMove(y,b2);if(t!==DS.tok)return;dFail('<b>A pawn took your '+NAME[x.piece]+'.</b> That square was guarded.')}
+ else if(!s.pw.length)dWin('<b>All pawns taken in '+DS.n+' '+(DS.n===1?'move':'moves')+'!</b> '+(DS.n<=d.par?'That is the shortest route.':'The shortest route takes '+d.par+'. Tap Again to try to find it.'))
+ else G.load(fenTurn(G.fen(),'w'));
+ DS.busy=false;paint();renderDrill()}
+const drillCtl={enabled:()=>view==='learn'&&lphase==='lesson'&&curItem().kind==='drill'&&!DS.over&&!DS.busy&&G.turn()===dS(curItem().d),can:p=>p.color===dS(curItem().d),promo:false,
+ move:async m=>{const d=curItem().d;if(dT(d)==='grab')return grabMove(m);
+  const before=G.fen(),x=G.move(m);if(!x)return;const t=++DS.tok;DS.busy=true;lmsg=null;hintStep=0;ui.hint=[];ui.last=[x.from,x.to];renderDrill();await fxMove(x,before);if(t!==DS.tok)return;DS.seen.add(dKey(G.fen()));
+  if(drillEnd('me')){DS.busy=false;paint();renderDrill();return}
+  await oppTurn(t)}};
+function iProg(k,c,s,hist){if(k==='knights'||k==='bishops'){const b=c.board(),t=k==='knights'?'n':'b',h=k==='knights'?(s==='w'?['b1','g1']:['b8','g8']):(s==='w'?['c1','f1']:['c8','f8']);
+  return h.filter(q=>{const p=b[8-+q[1]][q.charCodeAt(0)-97];return!(p&&p.color===s&&p.type===t)}).length/2}
+ return itemOk(k,c,s,hist)?1:0}
+// a checklist move the computer also thinks is safe: first one that ticks an item now, then one that clears the way for it
+function planHint(){const d=curItem().d,s=dS(d),todo=dItems().filter(x=>!x.ok),A=analyze(G.fen());if(!A.length)return null;const top=A[0].score,win=d.max-dWhite()<=todo.length+2?320:130,H=G.history({verbose:true});
+ const cand=A.filter(o=>o.score>=top-win);
+ for(const it of todo){const base=iProg(it.k,new Chess(G.fen()),s,H);
+  for(const o of cand){const c=new Chess(G.fen()),x=c.move(mv(o.m));if(iProg(it.k,c,s,H.concat([x]))>base)return{m:o.m,why:'It works on the checklist: '+it.t.toLowerCase()+'.'}}
+  for(const o of cand){const c=new Chess(G.fen()),x=c.move(mv(o.m));const p1=iProg(it.k,c,s,H.concat([x])),c2=new Chess(fenTurn(c.fen(),s));
+   for(const n of c2.moves({verbose:true})){c2.move(n);const ok=iProg(it.k,c2,s,H.concat([x,n]))>p1;c2.undo();if(ok)return{m:o.m,why:'It clears the way for the next item: '+it.t.toLowerCase()+'.'}}}}
+ return{m:A[0].m,why:(describe(G.fen(),A[0].m)[0]||'')}}
+function drillHint(){const d=curItem().d,t=dT(d);
+ if(t==='king'){const m=dHint(G.fen(),DS.seen);return m?{m:m}:null}
+ if(t==='grab'){const g=gNow(),r=gSolve(g.t,g.i,g.pw,g.m,g.safe);if(!r||r.path.length<2)return null;const c=new Chess(G.fen()),m=c.move({from:i2s(g.i),to:i2s(r.path[1])});return m?{m:m,why:'From here the shortest route takes '+r.n+' more '+(r.n===1?'move':'moves')+'.'}:null}
+ if(t==='plan')return planHint();
+ if(t==='win'){const s=dS(d),c=new Chess(G.fen());for(const m of ordered(c)){if(!m.captured&&!m.promotion)continue;c.move(mv(m));let g;if(c.in_checkmate())g=99;else{const r=eBest(c.fen(),d.od,0);if(r)c.move(mv(r));g=bal(c,s)-DS.b0;if(r)c.undo()}c.undo();
+   if(g>=d.gain)return{m:m,why:'Take the '+NAME[m.captured||'p']+' now. The trick has worked.'}}}
+ const m=eBest(G.fen(),d.hd,0);if(!m)return null;const why=describe(G.fen(),m).filter(x=>!/quiet move/.test(x)).slice(0,2).join(' ');return{m:m,why:why||(t==='hold'?'It deals with the threat.':'')}}
+function drillAct(a){const d=curItem().d;
  if(a==='dreset'){drillReset();return}
- if(a==='dundo'){if(DS.busy||!G.history().length)return;DS.tok++;G.undo();if(G.turn()==='b'&&G.history().length)G.undo();DS.over=null;lmsg=null;const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;ui.hint=[];ui.sel=null;ui.targets=[];paint();renderDrill();return}
- if(a==='dhint'){if(DS.busy||DS.over)return;const m=dHint(G.fen(),DS.seen);if(!m)return;const c=new Chess(G.fen()),a0=dArea(c);c.move({from:m.from,to:m.to,promotion:'q'});
-  const why=c.in_checkmate()?'It is checkmate!':m.piece==='p'?'Keep running. The king cannot catch the pawn.':m.piece==='k'?'Bring your king closer. It has to help with the mate.':dArea(c)<a0?'It makes the king\'s box smaller.':c.in_check()?'The check pushes the king back.':'It keeps your pieces safe while you get ready.';
-  ui.sel=null;ui.targets=[];ui.hint=[m.from,m.to];lmsg={k:'info',t:'<b>Try '+m.san+'.</b> '+why};paint();renderDrill()}}
-function renderDrill(){const it=curItem(),d=it.d,n=dWhite();
- let h=lessonHead(it)+'<p>'+d.why+'</p><ol class="steps">'+d.tips.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
- h+='<div class="note'+(lmsg&&lmsg.k==='ok'?' ok':lmsg&&lmsg.k==='bad'?' bad':'')+'" style="margin-top:12px">'+(lmsg?lmsg.t:DS.busy?'The king is looking for a way out…':n?'<b>Your move.</b> Moves so far: '+n+'.':'<b>You are White.</b> Checkmate the king. Strong players need about '+d.par+' moves.')+'</div></div>';
+ if(a==='dundo'){if(DS.busy||!dWhite())return;DS.tok++;
+  if(dT(d)==='grab'){G.load(DS.stack.pop());DS.n--}else{let m;do{m=G.undo()}while(m&&m.color!==dS(d))}
+  DS.over=null;lmsg=null;const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;ui.hint=[];ui.sel=null;ui.targets=[];paint();renderDrill();return}
+ if(a==='dhint'){if(DS.busy||DS.over)return;const r=drillHint();if(!r)return;const m=r.m;let why=r.why;
+  if(dT(d)==='king'){const c=new Chess(G.fen()),a0=dArea(c);c.move({from:m.from,to:m.to,promotion:'q'});why=c.in_checkmate()?'It is checkmate!':m.piece==='p'?'Keep running. The king cannot catch the pawn.':m.piece==='k'?'Bring your king closer. It has to help with the mate.':dArea(c)<a0?'It makes the king\'s box smaller.':c.in_check()?'The check pushes the king back.':'It keeps your pieces safe while you get ready.'}
+  ui.sel=null;ui.targets=[];ui.hint=[m.from,m.to];lmsg={k:'info',t:'<b>Try '+(dT(d)==='grab'?m.san.replace(/[+#]/g,''):m.san)+'.</b> '+(why||'')};paint();renderDrill()}}
+function renderDrill(){const it=curItem(),d=it.d,n=dWhite(),t=dT(d),opp=dS(d)==='w'?'Black':'White';
+ let h=lessonHead(it)+'<p>'+d.why+'</p><ol class="steps">'+d.tips.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+ if(t==='plan')h+='<ul class="check">'+dItems().map(x=>'<li class="'+(x.ok?'ok':'')+'"><span aria-hidden="true">'+(x.ok?'✓':'○')+'</span>'+x.t+(x.ok?'<span class="sr"> (done)</span>':'')+'</li>').join('')+'</ul>';
+ const left=t==='grab'?gState(G.fen()).pw.length:0;
+ const idle=DS.busy?(t==='king'?'The king is looking for a way out…':t==='grab'?'…':opp+' is thinking…'):!n?(t==='king'?'<b>You are White.</b> Checkmate the king. Strong players need about '+d.par+' moves.':d.task):
+  t==='grab'?'<b>Your move.</b> Pawns left: '+left+'. Moves so far: '+n+'.':
+  t==='king'?'<b>Your move.</b> Moves so far: '+n+'.':'<b>Your move.</b> Moves so far: '+n+' of '+d.max+'.';
+ h+='<div class="note'+(lmsg&&lmsg.k==='ok'?' ok':lmsg&&lmsg.k==='bad'?' bad':'')+'" style="margin-top:12px">'+(lmsg?lmsg.t:idle)+'</div></div>';
  side.innerHTML=h;renderActions()}
 document.addEventListener('keydown',e=>{if(view!=='learn'||lphase!=='lesson'||!curItem()||curItem().kind!=='line'||quiz)return;if(e.target.closest&&e.target.closest('input,select'))return;if(e.key==='ArrowRight')stepTo(lidx+1);else if(e.key==='ArrowLeft')stepTo(lidx-1)});
 
@@ -1522,7 +1715,7 @@ ctl=playCtl;G=GM.g;paint();renderPlay();
 const ld=$('#load');ld.classList.add('ready');$('#loadMsg').textContent='Pick sound or quiet. You can change it any time at the top.';
 function enter(sound){prefs.sound=sound;savePrefs();sndIcon();if(sound){audio();SND.chime()}ld.classList.add('gone');setTimeout(()=>ld.hidden=true,450)}
 $('#goSound').onclick=()=>enter(true);$('#goMute').onclick=()=>enter(false);
-window.__hc={PF:PF,DS:DS,dHint:dHint,lessonsOf:lessonsOf,learnState:()=>({lcat:lcat,lphase:lphase,lii:lii,quiz:quiz,done:done,lidx:lidx}),curPF:curPF,ui:ui,GM:GM,RV:RV,startReview:startReview,moveAcc:moveAcc,rvGo:rvGo,analyze:analyze,pickMove:pickMove,detect:detect,rateMove:rateMove,LINES:LINES,startGame:startGame,commit:commit,OL:OL,olRecv:olRecv,olNew:olNew,olJoin:olJoin,olKind:olKind,get G(){return G}};
+window.__hc={PF:PF,DS:DS,dHint:dHint,drillHint:drillHint,gSolve:gSolve,eBest:eBest,lessonsOf:lessonsOf,learnState:()=>({lcat:lcat,lphase:lphase,lii:lii,quiz:quiz,done:done,lidx:lidx}),curPF:curPF,ui:ui,GM:GM,RV:RV,startReview:startReview,moveAcc:moveAcc,rvGo:rvGo,analyze:analyze,pickMove:pickMove,detect:detect,rateMove:rateMove,LINES:LINES,startGame:startGame,commit:commit,OL:OL,olRecv:olRecv,olNew:olNew,olJoin:olJoin,olKind:olKind,get G(){return G}};
 }
 </script>
 </body>

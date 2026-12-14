@@ -33,6 +33,7 @@ Everything is in `index.html`. Open it in a browser, or serve the folder with an
 ## Versions
 
 - **1.4:** Learn works like Play: pick a topic and a lesson, then the board sits on top with a button row under it. New checkmate drills against a running king (two rooks, queen and rook, queen, rook, pawn to queen) with hints and undo, six new mate patterns (12 in all), and a check mark on every lesson you finish.
+- **1.5:** Practice drills in every Learn topic, with Hint, Undo and Restart: six pawn grab challenges (take every pawn in the fewest moves, some guarded), four mate-in-2 puzzles, six tactics to find yourself (forks, pin, skewer, discovered check) against a defending computer, three threats to stop as Black, and five openings to play with a checklist (develop and castle, Italian, London, beat the Scholar's mate, develop against 1.d4). Bot vs bot setup no longer shows the player card.
 - **1.3:** the board sits at the top of the phone screen during a game (the header comes back on the setup screen), a simpler game-over box with one main button, roomier review buttons.
 - **1.2.2:** built for phones: game buttons right under the board, a one-line header with a small sound icon, dark mode by default (Light or Match phone in Settings), simpler game-mode tiles, review shows the better move and the played move together, draw by repetition always caught, a steady clock, and captured pieces on one line
 - **1.2.1:** a 2-digit game number, Cancel while joining or waiting, a quick message for a wrong number, and rematches on the same number
