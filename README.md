@@ -4,6 +4,18 @@ Hyper Chess is an original chess game by Keith and Tate. It runs in any web brow
 
 **Play it:** open this repository's GitHub Pages site in any browser.
 
+## Three versions
+
+- **Main game** at the top of the site: the stable version.
+- **Beta** in `/beta/`: the next version, for testing.
+- **Alpha** in `/alpha/`: new ideas, still rough.
+
+`channels.json` lists each version's number and whether it is up (`live`). The start screen of every version reads it and shows links to the others. Each version keeps its own saved games, profiles and online game numbers, so they never mix.
+
+To move everything along (beta becomes the main game, alpha becomes the beta), run `tools/rotate.sh`, then update `channels.json` and commit.
+
+The beta and alpha can count visits and games with GoatCounter, using a random device ID and no names or exact places. It stays off until a GoatCounter site code is put in `channels.json` under `stats`.
+
 ## What's in it
 
 - **Made for phones:** the buttons you need sit right under the board, and dark mode is on by default.
@@ -29,9 +41,11 @@ Everything is in `index.html`. Open it in a browser, or serve the folder with an
 - Game design: Keith and Tate
 - Chess rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD 2-Clause license)
 - Online play: [PeerJS](https://peerjs.com/) (MIT license)
+- Levels 11 to 15 (beta and alpha): [Stockfish](https://github.com/official-stockfish/Stockfish) through [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPLv3, see `engine/`)
 
 ## Versions
 
+- **1.6 (beta):** computer Levels 11 to 15 (Stockfish at ratings from 1320 up to 2500, a grandmaster at Level 15), a Two rooks vs two rooks battle in Checkmates, mate drill hints that find the quickest mate, a stronger built-in engine for hints and move ratings, quiz hints that no longer show the computer's move, fixed spelling, and five new level badges.
 - **1.4:** Learn works like Play: pick a topic and a lesson, then the board sits on top with a button row under it. New checkmate drills against a running king (two rooks, queen and rook, queen, rook, pawn to queen) with hints and undo, six new mate patterns (12 in all), and a check mark on every lesson you finish.
 - **1.5:** Practice drills in every Learn topic, with Hint, Undo and Restart: six pawn grab challenges (take every pawn in the fewest moves, some guarded), four mate-in-2 puzzles, six tactics to find yourself (forks, pin, skewer, discovered check) against a defending computer, three threats to stop as Black, and five openings to play with a checklist (develop and castle, Italian, London, beat the Scholar's mate, develop against 1.d4). Bot vs bot setup no longer shows the player card.
 - **1.3:** the board sits at the top of the phone screen during a game (the header comes back on the setup screen), a simpler game-over box with one main button, roomier review buttons.

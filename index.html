@@ -28,6 +28,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 /* loading screen */
 #load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#18171d;color:#fff;text-align:center;padding:24px;transition:opacity .4s}
 #load.gone{opacity:0;pointer-events:none}
+#load .chans{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}#load .chans[hidden]{display:none}
+#load .chans a{color:#ffd60a;border:1px solid #4a4652;border-radius:20px;padding:7px 14px;text-decoration:none;font-size:15px;font-weight:500}#load .chans a:hover{border-color:#ffd60a}
+#load .tag{display:table;background:#ffd60a;color:#1c1a21;border-radius:8px;padding:3px 10px;font:700 15px/1.3 Rubik,sans-serif;letter-spacing:.02em;margin:16px auto -4px}
 #load .logo{width:min(34vw,150px);height:auto}
 #load h1{font:italic 800 clamp(44px,10vw,76px)/1 Rubik,sans-serif;margin:20px 0 10px}
 #load p{margin:0;font-size:clamp(18px,3.4vw,24px);color:#ffd60a;font-weight:500}
@@ -245,8 +248,19 @@ details.card[open]>summary{margin-bottom:10px}
   <div class="bar"><i></i></div>
   <div class="go"><button class="pri" id="goSound">Play with sound</button><button id="goMute">Play muted</button></div>
   <small id="loadMsg">Loading the board…</small>
+  <div class="chans" id="chans" hidden></div>
  </div>
 </div>
+<script>
+/* links to the other versions (main game, beta, alpha). channels.json at the top of the site lists which ones are up. */
+(function(){var box=document.getElementById('chans');if(!box||!window.fetch||!/^https?:$/.test(location.protocol))return;
+ var m=location.pathname.match(/\/(beta|alpha)(\/|$)/),here=m?m[1]:'main';
+ var names={main:'Main game',beta:'Try the beta',alpha:'Try the alpha'};
+ if(here!=='main'){var t=document.createElement('div');t.className='tag';t.textContent=(here==='beta'?'Beta':'Alpha')+' version';var h=document.querySelector('#load h1');if(h)h.parentNode.insertBefore(t,h)}
+ fetch('/channels.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c)return;
+  var out=['main','beta','alpha'].filter(function(k){return k!==here&&c[k]&&c[k].live&&/^\/[a-z\/]*$/.test(c[k].path)}).map(function(k){var a=document.createElement('a');a.href=c[k].path;a.textContent=names[k]+' '+String(c[k].version||'');return a});
+  if(out.length){out.forEach(function(a){box.appendChild(a)});box.hidden=false}}).catch(function(){})})();
+</script>
 
 <header>
  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ffd60a"/><path d="M0 32h32v32H14A14 14 0 0 1 0 50zM32 0h18a14 14 0 0 1 14 14v18H32z" fill="#f0bf00"/><path d="M37 7 19 36h12l-5 21 20-31H34z" fill="#1c1a21"/></svg><b>Hyper Chess</b></div>
