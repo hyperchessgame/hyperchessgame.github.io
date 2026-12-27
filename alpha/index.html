@@ -332,8 +332,14 @@ const OPPONENTS=[
  {name:'Zappy',style:'Attacker',desc:'Loves captures and checks and charges at your king.',glyph:'♛',color:'#d6336c',wild:1},
  {name:'Professor Bolt',style:'Planner',desc:'Develops pieces, castles early and takes the center.',glyph:'♝',color:'#3b7dd8',wild:1},
  {name:'Granite',style:'Defender',desc:'Keeps the king safe and trades down when ahead.',glyph:'♜',color:'#5f6b73',wild:.8},
- {name:'Trixie',style:'Trickster',desc:'Knight jumps, surprise checks and wild ideas.',glyph:'♞',color:'#8a4fd0',wild:1.6}
+ {name:'Trixie',style:'Trickster',desc:'Knight jumps, surprise checks and wild ideas.',glyph:'♞',color:'#8a4fd0',wild:1.6},
+ // four more from Tate (1.6). kind picks the style rules, eng the engine's style (-1 = none)
+ {name:'Tate',style:'Grandmaster',kind:'Grandmaster',eng:-1,desc:'The best all-round player: calm, careful and hard to trick.',glyph:'♚',color:'#f07f24',wild:.5},
+ {name:'Dylan',style:'Erratic',kind:'Erratic',eng:-1,desc:'Impossible to read. Some moves are brilliant and some are wild.',glyph:'♛',color:'#16b8a6',wild:2.4},
+ {name:'Brooks',style:'All-out attacker',kind:'AllOut',eng:0,desc:'Throws everything at your king, even pawns.',glyph:'♜',color:'#e0313b',wild:1.1},
+ {name:'Tycho',style:'Trap setter',kind:'Trapper',eng:3,desc:'Sets tricky traps and waits for you to fall in.',glyph:'♝',color:'#c99a00',wild:1}
 ];
+const engStyle=i=>{const o=OPPONENTS[i]||OPPONENTS[0];return o.eng!=null?o.eng:Math.min(i,3)};
 const TIMES=[['1','1 min',60,0],['3','3 min',180,0],['5','5 min',300,0],['10','10 min',600,0],['15+10','15 min + 10 sec',900,10],['30','30 min',1800,0],['none','No clock',0,0]];
 const RATE={
  brilliant:{label:'Brilliant',sym:'!!',col:'#16b8a6'},
@@ -778,11 +784,14 @@ function analyze(fen){ // every legal move scored for the side to move, best fir
  if(memo.has(fen))return memo.get(fen);const c=new Chess(fen),vm=c.moves({verbose:true}),out=[];
  for(const r of ENG.scoreAll({fen:fen,depth:3})){const m=vm.find(x=>x.from===r.m.from&&x.to===r.m.to&&(!x.promotion||x.promotion===r.m.promotion));if(m)out.push({m:m,score:r.score})}
  out.sort((x,y)=>y.score-x.score);if(memo.size>200)memo.clear();memo.set(fen,out);return out}
-function styleBonus(o,m,g,ply){const s=o.style,early=ply<20;let v=0;const chk=m.san.indexOf('+')>=0,castle=m.flags.indexOf('k')>=0||m.flags.indexOf('q')>=0;
+function styleBonus(o,m,g,ply){const s=o.kind||o.style,early=ply<20;let v=0;const chk=m.san.indexOf('+')>=0,castle=m.flags.indexOf('k')>=0||m.flags.indexOf('q')>=0;
  if(s==='Attacker'){if(m.captured)v+=25;if(chk)v+=30;if(m.piece==='q'&&!early)v+=8}
  if(s==='Planner'){if(castle)v+=45;if(early&&(m.piece==='n'||m.piece==='b')&&(m.from[1]==='1'||m.from[1]==='8'))v+=25;if(early&&m.piece==='q')v-=30;if(['d4','e4','d5','e5','c4','c5'].indexOf(m.to)>=0)v+=10}
  if(s==='Defender'){if(castle)v+=55;if(m.piece==='k'&&!castle&&early)v-=25;if(m.captured&&VAL[m.captured]>=VAL[m.piece]&&m.piece!=='p')v+=15}
  if(s==='Trickster'){if(m.piece==='n')v+=20;if(chk)v+=25}
+ if(s==='AllOut'){if(m.captured)v+=30;if(chk)v+=45;if(!early&&(m.piece==='q'||m.piece==='r'))v+=12;const ek=(m.color==='w'?'8':'1');if(m.piece==='p'&&!early&&Math.abs(m.to.charCodeAt(0)-102)<=1)v+=15;if(m.to[1]===ek||m.to[1]===(m.color==='w'?'7':'2'))v+=10}
+ if(s==='Trapper'){if(chk)v+=12;const c=new Chess(g.fen()),x=c.move(mv(m));if(x){const a=attacksAfter(c,x.to,x.color).filter(t=>VAL[t.captured]>VAL[x.piece]);if(a.length)v+=28;if(a.length>=2)v+=20}}
+ if(s==='Erratic')v+=Math.random()*90-30;
  return v}
 const posKey=f=>f.split(' ').slice(0,4).join(' ');
 // A position repeats when the same pieces stand on the same squares with the same side to move and the same castling rights.
@@ -792,7 +801,10 @@ const repMemo={key:'',n:1};
 function repCount(g){g=g||G;const h=g.history({verbose:true}),sig=h.length+':'+h.map(m=>m.san).join(' ');if(repMemo.key===sig)return repMemo.n;
  const c=new Chess(),cnt={};let k=repKey(c);cnt[k]=1;for(const m of h){c.move({from:m.from,to:m.to,promotion:m.promotion});k=repKey(c);cnt[k]=(cnt[k]||0)+1}
  repMemo.key=sig;repMemo.n=cnt[k];return cnt[k]}
-function pickMove(g,level,opp){const L=LEVELS[level-1],o=OPPONENTS[opp];if(L.engine){const m=engMove(g,ENG.go({fen:g.fen(),history:posHistory(g),ms:Math.min(L.ms,600),depth:L.depth,style:opp}));if(m)return m}const ms=g.moves({verbose:true});if(!ms.length)return null;
+ // Dylan sometimes plays a wild but not losing move, at every level
+function erraticMove(g,opp){const o=OPPONENTS[opp];if(!o||o.kind!=='Erratic'||Math.random()>.14||g.history().length<4)return null;const sc=ENG.scoreAll({fen:g.fen(),depth:2});if(sc.length<3)return null;
+ const ok=sc.filter(x=>x.score>=sc[0].score-140&&x.score>-50000),r=ok[Math.floor(Math.random()*ok.length)];return r?g.moves({verbose:true}).find(x=>x.from===r.m.from&&x.to===r.m.to&&(!x.promotion||x.promotion===r.m.promotion))||null:null}
+function pickMove(g,level,opp){const L=LEVELS[level-1],o=OPPONENTS[opp]||OPPONENTS[0];{const em=erraticMove(g,opp);if(em)return em}if(L.engine){const m=engMove(g,ENG.go({fen:g.fen(),history:posHistory(g),ms:Math.min(L.ms,600),depth:L.depth,style:engStyle(opp)}));if(m)return m}const ms=g.moves({verbose:true});if(!ms.length)return null;
  if(Math.random()<L.random)return ms[Math.floor(Math.random()*ms.length)];
  const seen=new Set(),h=new Chess(),hist=g.history();seen.add(posKey(h.fen()));for(const x of hist){h.move(x);seen.add(posKey(h.fen()))}
  const c=new Chess(g.fen()),ply=hist.length,noise=L.noise*o.wild+6,margin=noise+90;let best=null,bv=-Infinity;
@@ -821,10 +833,10 @@ function sfMove(g,elo,ms){const st=gameUci(g);
    setTimeout(()=>{if(SF.wait&&SF.wait.f===r){SF.wait={re:/^bestmove/,f:r};w.postMessage('stop');setTimeout(()=>{if(SF.wait&&SF.wait.f===r){SF.wait=null;r(null)}},2000)}},ms+5000)});
   if(!l)return null;const u=l.split(' ')[1];if(!u||u==='(none)')return null;return{move:{from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}}};
  const p=SF.q.then(run,run);SF.q=p.catch(()=>{});return p}
-async function pickMoveA(g,level,opp,clockMs){const L=LEVELS[level-1];if(!L||!L.engine)return pickMove(g,level,opp);
+async function pickMoveA(g,level,opp,clockMs){const L=LEVELS[level-1];if(!L||!L.engine)return pickMove(g,level,opp);{const em=erraticMove(g,opp);if(em)return em}
  if(L.elo&&SF.state!=='failed'){const fen0=g.fen();let t=L.sfMs;if(clockMs>0)t=Math.max(100,Math.min(t,clockMs/30));const r=await sfMove(g,L.elo,t);if(g.fen()!==fen0)return null;const m=engMove(g,r);if(m)return m}
  let ms=L.ms;if(clockMs>0)ms=Math.max(150,Math.min(ms,clockMs/30));
- const fen=g.fen(),ply=g.history().length;const r=await engGo({fen:fen,history:posHistory(g),ms:ms,depth:L.depth,style:opp,variety:ply<12?L.variety:0});
+ const fen=g.fen(),ply=g.history().length;const r=await engGo({fen:fen,history:posHistory(g),ms:ms,depth:L.depth,style:engStyle(opp),variety:ply<12?L.variety:0});
  if(g.fen()!==fen)return null;return engMove(g,r)||pickMove(g,10,opp)}
 function hanging(g){const c=new Chess(g.fen()),out=[];
  for(const m of c.moves({verbose:true})){if(!m.captured)continue;c.move(mv(m));let rec=false;for(const r of c.moves({verbose:true}))if(r.to===m.to&&r.captured){rec=true;break}c.undo();
