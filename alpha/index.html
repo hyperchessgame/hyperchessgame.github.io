@@ -1387,7 +1387,7 @@ async function olJoin(code){code=String(code||'').replace(/[^0-9]/g,'');if(OL.bu
   if(OL.link==='lost'){olFail('Cannot reach the online service right now. Check the internet connection and try again.');return}
   // no "no such game" answer came back, so the game is there and the two phones are still linking up
   OL.msg='Found game '+code+'. Connecting the two devices…';renderPlay();
-  OL.joinTimer=setTimeout(()=>{if(OL.auto&&OL.code===code)olFail('Found game '+code+', but the two devices could not connect. This can happen when they are on different networks, like phone data and home Wi-Fi. Try again, or put both on the same Wi-Fi.')},30000)},10000);
+  OL.joinTimer=setTimeout(()=>{if(OL.auto&&OL.code===code)olFail('Found game '+code+', but the two devices could not connect. This can happen when they are on different networks, like phone data and home Wi-Fi. Try again, or put both on the same Wi-Fi.')},50000)},10000);
  renderPlay();await olStart(K,code,'join');
  // the game screen opens once the other device answers
 }
