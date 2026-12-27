@@ -2,5 +2,5 @@
   "main":  {"version": "1.5", "path": "/",       "live": true},
   "beta":  {"version": "1.6", "path": "/beta/",  "live": true},
   "alpha": {"version": "1.7", "path": "/alpha/", "live": true},
-  "stats": {"goatcounter": ""}
+  "stats": {"goatcounter": "hyperchess"}
 }
