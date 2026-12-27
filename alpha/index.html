@@ -1252,7 +1252,8 @@ function playAct(a,ds){
 /* ===== online play on two devices ===== */
 // Inside Claude the game state lives in the page's own storage. Anywhere else (for example GitHub Pages)
 // the two devices link straight to each other with PeerJS's free broker, found by a short game code.
-const OL_PREFIX='hyperchessgame-'+(CHANNEL==='main'?'':CHANNEL+'-'),PEERJS_SRC='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+// every version (main game, beta, alpha) shares the same game numbers, so phones on different versions can still play each other
+const OL_PREFIX='hyperchessgame-',PEERJS_SRC='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 const OL={S:null,code:null,me:null,role:null,tr:null,link:'idle',msg:null,busy:false,applying:false,rmGo:false,dev:store.get('dev',null)};
 if(!OL.dev){OL.dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);store.set('dev',OL.dev)}
 function olCode(skip){let c;for(let i=0;i<200;i++){c=String(10+Math.floor(Math.random()*90));if(!skip||skip.indexOf(c)<0)return c}return c}
@@ -1291,6 +1292,7 @@ async function dbJoin(db,code){const snap=await db.doc('games/'+code).get();if(!
  return{S:S}}
 
 /* --- transport: device to device (anywhere else) --- */
+const PEER_OPTS={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}};
 function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=false,tries=0;const pid=OL_PREFIX+code.toLowerCase();
  const tr={kind:'p2p',
   start(){open()},
@@ -1310,7 +1312,7 @@ function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=fa
  function dial(){if(dead||!peer)return;const c=peer.connect(pid,{reliable:true});conn=c;wire(c);
   c.on('open',()=>{if(dead)return;tries=0;try{c.send({t:'hello',dev:OL.dev,name:olName(),S:OL.S&&OL.S.code===code?OL.S:null})}catch(e){}})}
  function open(){if(dead)return;try{if(peer)peer.destroy()}catch(e){}
-  peer=role==='host'?new Peer(pid):new Peer();
+  peer=role==='host'?new Peer(pid,PEER_OPTS):new Peer(PEER_OPTS);
   peer.on('open',()=>{if(dead)return;if(role==='host')olSetLink(OL.S&&OL.S.w&&OL.S.b?'lost':'waiting',OL.S&&OL.S.w&&OL.S.b?'Waiting for the other player to come back.':null);else dial()});
   peer.on('connection',c=>{if(dead||role!=='host')return;if(conn&&conn!==c){try{conn.close()}catch(e){}}conn=c;wire(c)});
   peer.on('disconnected',()=>{if(!dead)again(2000)});
@@ -1381,7 +1383,11 @@ async function olJoin(code){code=String(code||'').replace(/[^0-9]/g,'');if(OL.bu
   if(r.err){olFail(r.err==='nocode'?'No game found with number '+code+'. Check the number and try again.':r.err==='full'?'That game already has two players.':'Could not reach the game. Check your connection.');return}
   OL.S=r.S;olSave();OL.busy=false;OL.msg=null;await olStart(K,code,'join');olRebuild();return}
  OL.S=null;OL.busy=false;OL.auto=true;OL.msg='Looking for game '+code+'…';clearTimeout(OL.joinTimer);
- OL.joinTimer=setTimeout(()=>{if(OL.auto&&OL.code===code)olFail('No game found with number '+code+'. Check the number, and keep the game open on the other device.')},10000);
+ OL.joinTimer=setTimeout(()=>{if(!(OL.auto&&OL.code===code))return;
+  if(OL.link==='lost'){olFail('Cannot reach the online service right now. Check the internet connection and try again.');return}
+  // no "no such game" answer came back, so the game is there and the two phones are still linking up
+  OL.msg='Found game '+code+'. Connecting the two devices…';renderPlay();
+  OL.joinTimer=setTimeout(()=>{if(OL.auto&&OL.code===code)olFail('Found game '+code+', but the two devices could not connect. This can happen when they are on different networks, like phone data and home Wi-Fi. Try again, or put both on the same Wi-Fi.')},30000)},10000);
  renderPlay();await olStart(K,code,'join');
  // the game screen opens once the other device answers
 }
