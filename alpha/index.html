@@ -1297,11 +1297,12 @@ function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=fa
  const tr={kind:'p2p',
   start(){open()},
   send(S){if(conn&&conn.open)try{conn.send({t:'state',S:S})}catch(e){}},
-  close(){dead=true;clearTimeout(retry);try{if(peer)peer.destroy()}catch(e){}peer=null;conn=null}};
+  close(){dead=true;clearTimeout(retry);try{if(peer)peer.destroy()}catch(e){}peer=null;conn=null},
+  wake(){if(dead)return;if(!peer||peer.destroyed)open();else if(peer.disconnected){try{peer.reconnect()}catch(e){open()}}}};
  function wire(c){c.on('data',d=>{if(dead||!d||typeof d!=='object')return;
    if(d.t==='hello'&&role==='host'){const S=OL.S;if(!S)return;if(d.S&&d.S.gid&&S.gid&&d.S.gid!==S.gid){try{c.send({t:'nogame'})}catch(e){}return}let seat=S.w&&S.w.dev===d.dev?'w':S.b&&S.b.dev===d.dev?'b':null;
     if(!seat){seat=!S.w?'w':!S.b?'b':null;if(!seat){try{c.send({t:'full'})}catch(e){}return}
-     olChange(s=>{s[seat]={dev:String(d.dev).slice(0,40),name:String(d.name||'Player').slice(0,20)}},true)}
+     olChange(s=>{let nm=String(d.name||'').slice(0,20);const o=s[seat==='w'?'b':'w'];if(!nm||nm==='Player 1'||(o&&o.name===nm))nm='Player 2';s[seat]={dev:String(d.dev).slice(0,40),name:nm}},true)}
     conn=c;if(d.S&&d.S.code===code)olRecv(d.S);OL.link='connected';OL.msg=null;try{c.send({t:'state',S:OL.S})}catch(e){};olApply();renderPlay();return}
    if(d.t==='full'){olFail('That game already has two players.');return}
    if(d.t==='nogame'){olFail('That game has ended, and its number is in use by another game now.');return}
@@ -1310,7 +1311,8 @@ function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=fa
   c.on('error',()=>{})}
  function again(ms){clearTimeout(retry);if(dead)return;retry=setTimeout(()=>{if(dead)return;if(!peer||peer.destroyed)open();else if(peer.disconnected)try{peer.reconnect()}catch(e){open()}else dial()},ms)}
  function dial(){if(dead||!peer)return;const c=peer.connect(pid,{reliable:true});conn=c;wire(c);
-  c.on('open',()=>{if(dead)return;tries=0;try{c.send({t:'hello',dev:OL.dev,name:olName(),S:OL.S&&OL.S.code===code?OL.S:null})}catch(e){}})}
+  const wd=setTimeout(()=>{if(dead||c.open||c!==conn)return;try{c.close()}catch(e){}conn=null;if(!peer||peer.destroyed){open();return}if(peer.disconnected){try{peer.reconnect()}catch(e){open();return}}dial()},10000);
+  c.on('open',()=>{clearTimeout(wd);if(dead)return;tries=0;try{c.send({t:'hello',dev:OL.dev,name:olName()==='Player 1'?'Player 2':olName(),S:OL.S&&OL.S.code===code?OL.S:null})}catch(e){}})}
  function open(){if(dead)return;try{if(peer)peer.destroy()}catch(e){}
   peer=role==='host'?new Peer(pid,PEER_OPTS):new Peer(PEER_OPTS);
   peer.on('open',()=>{if(dead)return;if(role==='host')olSetLink(OL.S&&OL.S.w&&OL.S.b?'lost':'waiting',OL.S&&OL.S.w&&OL.S.b?'Waiting for the other player to come back.':null);else dial()});
@@ -1324,6 +1326,7 @@ function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=fa
    olSetLink('lost','Cannot reach the online service right now. Trying again…');again(5000)})}
  return tr}
 
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&OL.tr&&OL.tr.wake)OL.tr.wake()});
 /* --- shared game state --- */
 function olRecv(S){if(!S||typeof S!=='object'||!Array.isArray(S.moves)||typeof S.code!=='string')return;
  const L=OL.S;if(L&&L.code===S.code&&!(S.seq>L.seq||(S.seq===L.seq&&S.moves.length>L.moves.length)))return;
