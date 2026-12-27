@@ -28,6 +28,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 /* loading screen */
 #load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#18171d;color:#fff;text-align:center;padding:24px;transition:opacity .4s}
 #load.gone{opacity:0;pointer-events:none}
+.fxi.smirk svg{width:115%;height:auto;margin-top:-62%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .fxi.dagger svg,.fxi.ghost svg{width:62%;height:auto}.spark{position:absolute;width:1.3%;height:1.3%;margin:-.65% 0 0 -.65%;border-radius:50%;background:#ffe14d;box-shadow:0 0 6px 2px rgba(255,190,0,.8)}
 .bolt{position:absolute;top:0;width:12.5%}.bolt svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 8px #fff7a8)}.flash{position:absolute;inset:0;background:#fffbe0}
 .cring{position:absolute;width:12.5%;height:12.5%;border-radius:50%;box-shadow:inset 0 0 0 4px #ff2d3a,0 0 14px 4px rgba(255,45,58,.7)}
@@ -978,7 +979,11 @@ async function ratingFx(m,key){
   const e=fxAt(m.to,'<div style="width:190%;aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center;background:'+R.col+';color:#fff;font:800 6cqw/1 Rubik,sans-serif;box-shadow:0 0 0 .8cqw rgba(255,255,255,.4)">'+R.sym+'</div>');
   await anim(e,[{transform:'scale(.1)',opacity:0},{transform:'scale(1)',opacity:.95,offset:.3},{transform:'scale(0)',opacity:.9}],{duration:key==='good'?650:850,easing:'ease-in-out'});e.remove()}
 }
-async function mateFx(){SND.fanfare();if(reduceMotion())return;const cols=['#ffd60a','#ff4f8b','#3f86e8','#16b8a6','#8fae52','#fff'];const bits=[];
+// a cheeky little face that pops up on the piece that gave checkmate, to tease the loser (Hyper Chess's own design)
+const SMIRK='<svg viewBox="0 0 48 48"><circle cx="24" cy="25" r="20" fill="#7fd34e" stroke="#1c1a21" stroke-width="2.5"/><path d="M11 14q6-5 12-1" fill="none" stroke="#1c1a21" stroke-width="2.6" stroke-linecap="round"/><path d="M28 16q5-2 10 1" fill="none" stroke="#1c1a21" stroke-width="2.6" stroke-linecap="round"/><path d="M12 22q5-4 10 0" fill="none" stroke="#1c1a21" stroke-width="2.8" stroke-linecap="round"/><path d="M27 22q5-4 10 0" fill="none" stroke="#1c1a21" stroke-width="2.8" stroke-linecap="round"/><path d="M14 32q12 6 22-5" fill="none" stroke="#1c1a21" stroke-width="2.8" stroke-linecap="round"/><path d="M29 31q4 7 8 1z" fill="#ff6f91" stroke="#1c1a21" stroke-width="2"/><circle cx="13" cy="29" r="2.6" fill="#ff9fb8" opacity=".8"/></svg>';
+function smirkFx(sq){if(reduceMotion()||!sq)return;const e=fxAt(sq,SMIRK,'smirk');
+ anim(e,[{transform:'scale(0) rotate(-20deg)',opacity:0},{transform:'scale(1.3) rotate(8deg)',opacity:1,offset:.22},{transform:'scale(1) rotate(-8deg)',offset:.38},{transform:'scale(1) rotate(8deg)',offset:.52},{transform:'scale(1) rotate(-6deg)',offset:.66},{transform:'scale(1) rotate(0)',opacity:1,offset:.85},{transform:'scale(.9)',opacity:0}],{duration:2200,easing:'ease-out'}).then(()=>e.remove())}
+async function mateFx(){{const h=G.history({verbose:true}),lm=h[h.length-1];if(lm&&G.in_checkmate())smirkFx(lm.to)}SND.fanfare();if(reduceMotion())return;const cols=['#ffd60a','#ff4f8b','#3f86e8','#16b8a6','#8fae52','#fff'];const bits=[];
  for(let i=0;i<70;i++){const d=document.createElement('div');d.className='confetti';d.style.background=cols[i%cols.length];fxEl.appendChild(d);bits.push(d);
   const a=Math.random()*Math.PI*2,r=30+Math.random()*60;anim(d,[{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+Math.cos(a)*r*25+'%,'+(Math.sin(a)*r*14-200)+'%) rotate('+(Math.random()*720)+'deg)',opacity:1,offset:.6},{transform:'translate('+Math.cos(a)*r*32+'%,'+(Math.sin(a)*r*14+900)+'%) rotate('+(Math.random()*900)+'deg)',opacity:0}],{duration:1800+Math.random()*700,easing:'cubic-bezier(.2,.7,.4,1)'}).then(()=>d.remove())}
  const b=document.createElement('div');b.className='banner';b.textContent='Checkmate!';fxEl.appendChild(b);
