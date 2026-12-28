@@ -276,14 +276,19 @@ details.card[open]>summary{margin-bottom:10px}
  </div>
 </div>
 <script>
-/* links to the other versions (main game, beta, alpha). channels.json at the top of the site lists which ones are up. */
+/* links to the other versions (main game, beta, alpha). channels.json at the top of the site lists which ones are up.
+   A version marked "needs": "server" only shows when the Hyper Chess server answers. */
 (function(){var box=document.getElementById('chans');if(!box||!window.fetch||!/^https?:$/.test(location.protocol))return;
  var m=location.pathname.match(/\/(beta|alpha)(\/|$)/),here=m?m[1]:'main';
  var names={main:'Main game',beta:'Try the beta',alpha:'Try the alpha'};
  if(here!=='main'){var t=document.createElement('div');t.className='tag';t.textContent=(here==='beta'?'Beta':'Alpha')+' version';var h=document.querySelector('#load h1');if(h)h.parentNode.insertBefore(t,h)}
+ function health(sv){try{if(!sv||typeof sv.url!=='string'||!/^wss?:\/\/[a-z0-9.-]+(:\d+)?\/ws$/i.test(sv.url))return Promise.resolve(false);
+  var u=sv.url.replace(/^ws/i,'http').replace(/\/ws$/,'/health'),ctl=window.AbortController?new AbortController():null;if(ctl)setTimeout(function(){ctl.abort()},3000);
+  return fetch(u,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){return r.ok}).catch(function(){return false})}catch(e){return Promise.resolve(false)}}
  fetch('/channels.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c)return;
-  var out=['main','beta','alpha'].filter(function(k){return k!==here&&c[k]&&c[k].live&&/^\/[a-z\/]*$/.test(c[k].path)}).map(function(k){var a=document.createElement('a');a.href=c[k].path;a.textContent=names[k]+' '+String(c[k].version||'');return a});
-  if(out.length){out.forEach(function(a){box.appendChild(a)});box.hidden=false}}).catch(function(){})})();
+  ['main','beta','alpha'].forEach(function(k){if(k===here||!c[k]||!c[k].live||!/^\/[a-z\/]*$/.test(c[k].path))return;
+   var a=document.createElement('a');a.href=c[k].path;a.textContent=names[k]+' '+String(c[k].version||'');
+   (c[k].needs==='server'?health(c.server):Promise.resolve(true)).then(function(ok){if(!ok)return;box.appendChild(a);box.hidden=false})})}).catch(function(){})})();
 </script>
 
 <header>
@@ -376,7 +381,7 @@ const RATE={
 const CHANNEL=(()=>{try{const m=location.pathname.match(/\/(beta|alpha)(\/|$)/);return m?m[1]:'main'}catch(e){return'main'}})();
 const SKEY=CHANNEL==='main'?'hyperchess.':'hyperchess-'+CHANNEL+'.';
 const store={get(k,d){try{const v=localStorage.getItem(SKEY+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(SKEY+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(SKEY+k)}catch(e){}}};
-const VERSION='1.7';
+const VERSION='2.0';
 const prefs=Object.assign({theme:'dark',sound:false,board:'green',anim:'all',alerts:true,flipEach:true,mode:'cpu',color:'w',opp:0,level:3,time:'10',p1:'Player 1',p2:'Player 2',wOpp:1,wLvl:6,bOpp:0,bLvl:6},store.get('prefs',{}));
 const savePrefs=()=>store.set('prefs',prefs);
 document.body.dataset.board=prefs.board;document.body.dataset.anim=prefs.anim;
@@ -1291,6 +1296,40 @@ async function dbJoin(db,code){const snap=await db.doc('games/'+code).get();if(!
  let seat=olSeat(S);if(!seat){seat=!S.w?'w':!S.b?'b':null;if(!seat)return{err:'full'};S[seat]={dev:OL.dev,name:olName()};S.seq=(S.seq||0)+1;await db.doc('games/'+code).set(S)}
  return{S:S}}
 
+
+/* --- version 2: online play goes through the Hyper Chess server (on the Raspberry Pi) ---
+   WsPeer works like the PeerJS Peer the game used before, but every message travels through the server,
+   so the two phones never have to link up directly. The server address is in channels.json under "server". */
+let srvP=null;
+function serverInfo(){if(srvP)return srvP;srvP=(async()=>{try{if(!window.fetch||!/^https?:$/.test(location.protocol))return null;const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);
+ const c=await(await fetch('/channels.json',{cache:'no-store',signal:ctl.signal})).json();const sv=c&&c.server;if(!sv||typeof sv.url!=='string')return null;
+ const ok=/^wss:\/\/[a-z0-9.-]+(:\d+)?\/ws$/i.test(sv.url)||/^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/ws$/i.test(sv.url);return ok?{url:sv.url}:null}catch(e){srvP=null;return null}})();return srvP}
+function makeWsPeer(url){
+ const em={on(e,f){(this.ev[e]=this.ev[e]||[]).push(f);return this},emit(e,...a){(this.ev[e]||[]).slice().forEach(f=>{try{f(...a)}catch(x){}})}};
+ class WsConn{constructor(peer,cid,other){this.ev={};this.peer=peer;this.cid=cid;this.peerId=other;this.open=false;this.dead=false}
+  send(d){this.peer._send({t:'data',cid:this.cid,d:d})}
+  close(){if(this.dead)return;this.peer._send({t:'close',cid:this.cid});delete this.peer.conns[this.cid];this._closed()}
+  _opened(){if(!this.open&&!this.dead){this.open=true;this.emit('open')}}
+  _closed(){if(this.dead)return;this.dead=true;this.open=false;this.emit('close')}}
+ Object.assign(WsConn.prototype,em);
+ class WsPeer{constructor(id){if(id&&typeof id==='object')id=undefined;this.ev={};this.conns={};this.destroyed=false;this.disconnected=false;this.reqId=id||'';this.key=Math.random().toString(36).slice(2,14);this._go()}
+  _go(){let w;try{w=new WebSocket(url)}catch(e){setTimeout(()=>this.emit('error',{type:'network'}),0);return}this.ws=w;let opened=false;
+   w.onopen=()=>{opened=true;w.send(JSON.stringify({t:'reg',id:this.reqId,key:this.key}))};
+   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}this._msg(m)};
+   w.onclose=()=>{if(this.destroyed||this.ws!==w)return;Object.values(this.conns).forEach(c=>c._closed());this.conns={};
+    if(!opened){this.emit('error',{type:'network'});return}this.disconnected=true;this.emit('disconnected')};
+   w.onerror=()=>{}}
+  _msg(m){if(m.t==='open'){this.id=m.id;this.disconnected=false;this.emit('open',m.id)}
+   else if(m.t==='err'){if(m.cid&&this.conns[m.cid]){const c=this.conns[m.cid];delete this.conns[m.cid];c._closed()}this.emit('error',{type:m.type})}
+   else if(m.t==='conn'){const c=new WsConn(this,m.cid,m.from);this.conns[m.cid]=c;this.emit('connection',c);setTimeout(()=>c._opened(),0)}
+   else if(m.t==='copen'){const c=this.conns[m.cid];if(c)c._opened()}
+   else if(m.t==='data'){const c=this.conns[m.cid];if(c)c.emit('data',m.d)}
+   else if(m.t==='close'){const c=this.conns[m.cid];if(c){delete this.conns[m.cid];c._closed()}}}
+  connect(id){const cid=Math.random().toString(36).slice(2,12),c=new WsConn(this,cid,id);this.conns[cid]=c;this._send({t:'conn',to:id,cid:cid});return c}
+  _send(o){try{if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(o))}catch(e){}}
+  reconnect(){if(this.destroyed)return;try{if(this.ws)this.ws.close()}catch(e){}this._go()}
+  destroy(){if(this.destroyed)return;this.destroyed=true;Object.values(this.conns).forEach(c=>c._closed());this.conns={};try{if(this.ws)this.ws.close()}catch(e){}}}
+ Object.assign(WsPeer.prototype,em);return WsPeer}
 /* --- transport: device to device (anywhere else) --- */
 // extra connection helpers (a relay, called TURN) can be listed in channels.json under "ice", so one can be added without changing the game
 let iceP=null;
@@ -1331,7 +1370,7 @@ function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=fa
     olSetLink('lost',OL.S?'The other device is not there right now. Trying again…':'Looking for that game…');again(4000);return}
    if(t==='unavailable-id'){if(OL.fresh&&OL.S&&!(OL.S.w&&OL.S.b)){olRecode();return}if(!OL.S){olFail('That number is busy. Make a new game.');return}olSetLink('lost','Reconnecting…');again(6000);return}
    if(t==='browser-incompatible'){olFail('This browser cannot play online.');return}
-   olSetLink('lost','Cannot reach the online service right now. Trying again…');again(5000)})}
+   olSetLink('lost','Cannot reach the Hyper Chess server right now. Trying again…');again(5000)})}
  return tr}
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&OL.tr&&OL.tr.wake)OL.tr.wake()});
@@ -1379,7 +1418,8 @@ function olCancel(){clearTimeout(OL.joinTimer);const waiting=GM.cfg&&GM.cfg.mode
 
 async function olStart(kindInfo,code,role){olClose();OL.code=code;OL.role=role;OL.link='connecting';
  if(kindInfo.kind==='db'){OL.tr=dbTransport(kindInfo.db,code);OL.tr.start();return}
- let Peer;try{Peer=await loadPeer()}catch(e){olFail('Cannot load online play. Check your connection and try again.');return}
+ const sv=await serverInfo();if(!sv){olFail('Online play needs the Hyper Chess server, and it is not running right now. Try again later.');return}
+ let Peer=makeWsPeer(sv.url);
  {const extra=await iceExtra();if(!PEER_OPTS.base)PEER_OPTS.base=PEER_OPTS.config.iceServers;PEER_OPTS.config.iceServers=extra.concat(PEER_OPTS.base)}
  OL.tr=p2pTransport(Peer,code,role);OL.tr.start()}
 async function olNew(color,time){if(OL.busy)return;OL.busy=true;OL.msg='Making a game…';renderPlay();
@@ -1399,7 +1439,7 @@ async function olJoin(code){code=String(code||'').replace(/[^0-9]/g,'');if(OL.bu
   if(OL.link==='lost'){olFail('Cannot reach the online service right now. Check the internet connection and try again.');return}
   // no "no such game" answer came back, so the game is there and the two phones are still linking up
   OL.msg='Found game '+code+'. Connecting the two devices…';renderPlay();
-  OL.joinTimer=setTimeout(()=>{if(OL.auto&&OL.code===code)olFail('Found game '+code+', but the two devices could not connect. This can happen when they are on different networks, like phone data and home Wi-Fi. Try again, or put both on the same Wi-Fi.'+olDiagText())},50000)},10000);
+  OL.joinTimer=setTimeout(()=>{if(OL.auto&&OL.code===code)olFail('Found game '+code+', but the two devices could not connect. Keep the game open on the other device and try again.')},50000)},10000);
  renderPlay();await olStart(K,code,'join');
  // the game screen opens once the other device answers
 }

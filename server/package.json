@@ -1,0 +1,10 @@
+{
+  "name": "hyperchess-server",
+  "version": "2.0.0",
+  "description": "Hyper Chess game server: relays online games between two phones",
+  "main": "hyperchess-server.js",
+  "scripts": { "start": "node hyperchess-server.js" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "MIT",
+  "private": true
+}

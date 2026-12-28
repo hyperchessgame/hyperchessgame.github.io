@@ -8,7 +8,7 @@ Hyper Chess is an original chess game by Keith and Tate. It runs in any web brow
 
 - **Main game** at the top of the site: the stable version.
 - **Beta** in `/beta/`: the next version, for testing.
-- **Alpha** in `/alpha/`: new ideas, still rough.
+- **Alpha** in `/alpha/`: new ideas, still rough. Version 2 needs the Hyper Chess server (see `server/`).
 
 `channels.json` lists each version's number and whether it is up (`live`). The start screen of every version reads it and shows links to the others. Each version keeps its own saved games, profiles and online game numbers, so they never mix.
 
@@ -45,6 +45,7 @@ Everything is in `index.html`. Open it in a browser, or serve the folder with an
 
 ## Versions
 
+- **2.0 (alpha):** everything in 1.7, and online play goes through the Hyper Chess server on a Raspberry Pi (see `server/`), so two phones no longer need to link up directly. The alpha only shows on the start screens while the server is running. (1.7 is in this repository's history.)
 - **1.7 (alpha):** everything in 1.6, plus a pawn that takes a pawn pulls out a dagger and the other pawn's ghost floats away, lightning when a queen is taken, sparks on captures, a red pulse around a king in check, and a checkmate can now be rated Brilliant (the !! shows first, then the checkmate party).
 - **1.6 (beta):** computer Levels 11 to 15 (Stockfish set from 1800 up to 2700, a grandmaster at Level 15), Levels 8 to 10 rebuilt so each level beats the one below (Level 7 used to beat Level 10), opening checklist hints that no longer walk a piece out and back, a cheeky face that pops up on the piece that gives checkmate, four new computer opponents from Tate (Tate the grandmaster, Dylan the erratic one, Brooks the all-out attacker, Tycho the trap setter), a Two rooks vs two rooks battle in Checkmates, mate drill hints that find the quickest mate, a stronger built-in engine for hints and move ratings, quiz hints that no longer show the computer's move, fixed spelling, and five new level badges.
 - **1.4:** Learn works like Play: pick a topic and a lesson, then the board sits on top with a button row under it. New checkmate drills against a running king (two rooks, queen and rook, queen, rook, pawn to queen) with hints and undo, six new mate patterns (12 in all), and a check mark on every lesson you finish.

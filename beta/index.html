@@ -273,14 +273,19 @@ details.card[open]>summary{margin-bottom:10px}
  </div>
 </div>
 <script>
-/* links to the other versions (main game, beta, alpha). channels.json at the top of the site lists which ones are up. */
+/* links to the other versions (main game, beta, alpha). channels.json at the top of the site lists which ones are up.
+   A version marked "needs": "server" only shows when the Hyper Chess server answers. */
 (function(){var box=document.getElementById('chans');if(!box||!window.fetch||!/^https?:$/.test(location.protocol))return;
  var m=location.pathname.match(/\/(beta|alpha)(\/|$)/),here=m?m[1]:'main';
  var names={main:'Main game',beta:'Try the beta',alpha:'Try the alpha'};
  if(here!=='main'){var t=document.createElement('div');t.className='tag';t.textContent=(here==='beta'?'Beta':'Alpha')+' version';var h=document.querySelector('#load h1');if(h)h.parentNode.insertBefore(t,h)}
+ function health(sv){try{if(!sv||typeof sv.url!=='string'||!/^wss?:\/\/[a-z0-9.-]+(:\d+)?\/ws$/i.test(sv.url))return Promise.resolve(false);
+  var u=sv.url.replace(/^ws/i,'http').replace(/\/ws$/,'/health'),ctl=window.AbortController?new AbortController():null;if(ctl)setTimeout(function(){ctl.abort()},3000);
+  return fetch(u,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){return r.ok}).catch(function(){return false})}catch(e){return Promise.resolve(false)}}
  fetch('/channels.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c)return;
-  var out=['main','beta','alpha'].filter(function(k){return k!==here&&c[k]&&c[k].live&&/^\/[a-z\/]*$/.test(c[k].path)}).map(function(k){var a=document.createElement('a');a.href=c[k].path;a.textContent=names[k]+' '+String(c[k].version||'');return a});
-  if(out.length){out.forEach(function(a){box.appendChild(a)});box.hidden=false}}).catch(function(){})})();
+  ['main','beta','alpha'].forEach(function(k){if(k===here||!c[k]||!c[k].live||!/^\/[a-z\/]*$/.test(c[k].path))return;
+   var a=document.createElement('a');a.href=c[k].path;a.textContent=names[k]+' '+String(c[k].version||'');
+   (c[k].needs==='server'?health(c.server):Promise.resolve(true)).then(function(ok){if(!ok)return;box.appendChild(a);box.hidden=false})})}).catch(function(){})})();
 </script>
 
 <header>
