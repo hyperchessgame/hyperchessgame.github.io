@@ -1255,6 +1255,13 @@ async function dbJoin(db,code){const snap=await db.doc('games/'+code).get();if(!
  return{S:S}}
 
 /* --- transport: device to device (anywhere else) --- */
+// extra connection helpers (a relay, called TURN) can be listed in channels.json under "ice", so one can be added without changing the game
+let iceP=null;
+function iceExtra(){if(iceP)return iceP;iceP=(async()=>{try{if(!window.fetch||!/^https?:$/.test(location.protocol))return[];const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);
+ const c=await(await fetch('/channels.json',{cache:'no-store',signal:ctl.signal})).json();const ice=c&&c.ice;if(!ice)return[];let list=[];
+ if(typeof ice.credentialsUrl==='string'&&/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=[A-Za-z0-9_-]+$/.test(ice.credentialsUrl)){const r=await fetch(ice.credentialsUrl,{signal:ctl.signal});const j=await r.json();if(Array.isArray(j))list=list.concat(j)}
+ if(Array.isArray(ice.iceServers))list=list.concat(ice.iceServers);
+ return list.filter(x=>x&&x.urls&&[].concat(x.urls).every(u=>/^(stun|turns?):/.test(String(u))))}catch(e){return[]}})();return iceP}
 const PEER_OPTS={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}};
 function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=false,tries=0;const pid=OL_PREFIX+code.toLowerCase();
  const tr={kind:'p2p',
@@ -1274,6 +1281,7 @@ function p2pTransport(Peer,code,role){let peer=null,conn=null,retry=null,dead=fa
   c.on('error',()=>{})}
  function again(ms){clearTimeout(retry);if(dead)return;retry=setTimeout(()=>{if(dead)return;if(!peer||peer.destroyed)open();else if(peer.disconnected)try{peer.reconnect()}catch(e){open()}else dial()},ms)}
  function dial(){if(dead||!peer)return;const c=peer.connect(pid,{reliable:true});conn=c;wire(c);
+  try{const pc=c.peerConnection;if(pc){OL.diag=OL.diag||{t:{},st:''};pc.addEventListener('icecandidate',e=>{if(e.candidate&&e.candidate.type)OL.diag.t[e.candidate.type]=1});pc.addEventListener('iceconnectionstatechange',()=>{OL.diag.st=pc.iceConnectionState})}}catch(e){}
   const wd=setTimeout(()=>{if(dead||c.open||c!==conn)return;try{c.close()}catch(e){}conn=null;if(!peer||peer.destroyed){open();return}if(peer.disconnected){try{peer.reconnect()}catch(e){open();return}}dial()},10000);
   c.on('open',()=>{clearTimeout(wd);if(dead)return;tries=0;try{c.send({t:'hello',dev:OL.dev,name:olName()==='Player 1'?'Player 2':olName(),S:OL.S&&OL.S.code===code?OL.S:null})}catch(e){}})}
  function open(){if(dead)return;try{if(peer)peer.destroy()}catch(e){}
@@ -1335,6 +1343,7 @@ function olCancel(){clearTimeout(OL.joinTimer);const waiting=GM.cfg&&GM.cfg.mode
 async function olStart(kindInfo,code,role){olClose();OL.code=code;OL.role=role;OL.link='connecting';
  if(kindInfo.kind==='db'){OL.tr=dbTransport(kindInfo.db,code);OL.tr.start();return}
  let Peer;try{Peer=await loadPeer()}catch(e){olFail('Cannot load online play. Check your connection and try again.');return}
+ {const extra=await iceExtra();if(!PEER_OPTS.base)PEER_OPTS.base=PEER_OPTS.config.iceServers;PEER_OPTS.config.iceServers=extra.concat(PEER_OPTS.base)}
  OL.tr=p2pTransport(Peer,code,role);OL.tr.start()}
 async function olNew(color,time){if(OL.busy)return;OL.busy=true;OL.msg='Making a game…';renderPlay();
  const K=await olKind();const mine=color==='r'?(Math.random()<.5?'w':'b'):color;
@@ -1348,15 +1357,17 @@ async function olJoin(code){code=String(code||'').replace(/[^0-9]/g,'');if(OL.bu
  if(K.kind==='db'){let r;try{r=await dbJoin(K.db,code)}catch(e){r={err:'net'}}
   if(r.err){olFail(r.err==='nocode'?'No game found with number '+code+'. Check the number and try again.':r.err==='full'?'That game already has two players.':'Could not reach the game. Check your connection.');return}
   OL.S=r.S;olSave();OL.busy=false;OL.msg=null;await olStart(K,code,'join');olRebuild();return}
- OL.S=null;OL.busy=false;OL.auto=true;OL.msg='Looking for game '+code+'…';clearTimeout(OL.joinTimer);
+ OL.S=null;OL.busy=false;OL.auto=true;OL.diag=null;OL.msg='Looking for game '+code+'…';clearTimeout(OL.joinTimer);
  OL.joinTimer=setTimeout(()=>{if(!(OL.auto&&OL.code===code))return;
   if(OL.link==='lost'){olFail('Cannot reach the online service right now. Check the internet connection and try again.');return}
   // no "no such game" answer came back, so the game is there and the two phones are still linking up
   OL.msg='Found game '+code+'. Connecting the two devices…';renderPlay();
-  OL.joinTimer=setTimeout(()=>{if(OL.auto&&OL.code===code)olFail('Found game '+code+', but the two devices could not connect. This can happen when they are on different networks, like phone data and home Wi-Fi. Try again, or put both on the same Wi-Fi.')},50000)},10000);
+  OL.joinTimer=setTimeout(()=>{if(OL.auto&&OL.code===code)olFail('Found game '+code+', but the two devices could not connect. This can happen when they are on different networks, like phone data and home Wi-Fi. Try again, or put both on the same Wi-Fi.'+olDiagText())},50000)},10000);
  renderPlay();await olStart(K,code,'join');
  // the game screen opens once the other device answers
 }
+function olDiagText(){const d=OL.diag;if(!d)return'';const n={host:'this network',srflx:'the internet',prflx:'the internet',relay:'a relay server'},seen=[...new Set(Object.keys(d.t).map(k=>n[k]||k))];
+ return' (Details for Claude: routes tried: '+(seen.join(', ')||'none')+(d.t.relay?'':'; no relay server')+(d.st?'; link '+d.st:'')+'.)'}
 function olBack(){const st=store.get('online',null);if(!st||!st.S)return;OL.S=st.S;
  if(OL.tr&&OL.code===st.code){olRebuild();return}
  OL.msg=null;olKind().then(K=>{olStart(K,st.code,st.role);olRebuild()})}
