@@ -45,7 +45,28 @@ Everything is in `index.html`. Open it in a browser, or serve the folder with an
 
 ## Versions
 
-- **2.0 (alpha):** everything in 1.7, and online play goes through the Hyper Chess server on a Raspberry Pi (see `server/`), so two phones no longer need to link up directly. The alpha only shows on the start screens while the server is running. (1.7 is in this repository's history.)
+- **2.0 (alpha):** everything in 1.7, plus:
+  - online play through the Hyper Chess server on a Raspberry Pi (see `server/`), so two phones no longer need to link up directly. The alpha only shows on the start screens while the server is running;
+  - online profiles with a nickname and PIN (no email), and a Glicko-2 rating that changes after every online game;
+  - a rating for every bot at every level, on the same scale;
+  - hints and move ratings from full-strength Stockfish in the browser (the built-in engine takes over if Stockfish can't load);
+  - Invite: a QR code for someone nearby, or a link to text a friend, that opens straight into the game.
+  (1.7 is in this repository's history.)
+
+### Bot ratings (version 2)
+
+Measured on Jan 1, 2027 in about 700 games between the bots, on the same scale as the online ratings. Levels 11 to 15 are set by Stockfish's own rating.
+Levels 1 to 3 play about the same, below 100, so they show as 100.
+
+| Bot | 1–3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Zappy, Granite | 100 | 410 | 530 | 840 | 980 | 1090 | 1380 | 1720 | 1800 | 2050 | 2300 | 2500 | 2700 |
+| Professor Bolt | 100 | 470 | 590 | 900 | 1040 | 1150 | 1440 | 1780 | 1800 | 2050 | 2300 | 2500 | 2700 |
+| Tate | 100 | 480 | 600 | 910 | 1050 | 1160 | 1450 | 1790 | 1800 | 2050 | 2300 | 2500 | 2700 |
+| Trixie | 100 | 370 | 490 | 800 | 940 | 1050 | 1340 | 1680 | 1800 | 2050 | 2300 | 2500 | 2700 |
+| Brooks, Tycho | 100 | 360 | 480 | 790 | 930 | 1040 | 1330 | 1670 | 1800 | 2050 | 2300 | 2500 | 2700 |
+| Dylan | 100 | 410 | 490 | 760 | 900 | 1010 | 1300 | 1480 | 1630 | 1790 | 1950 | 2060 | 2170 |
+
 - **1.7 (alpha):** everything in 1.6, plus a pawn that takes a pawn pulls out a dagger and the other pawn's ghost floats away, lightning when a queen is taken, sparks on captures, a red pulse around a king in check, and a checkmate can now be rated Brilliant (the !! shows first, then the checkmate party).
 - **1.6 (beta):** computer Levels 11 to 15 (Stockfish set from 1800 up to 2700, a grandmaster at Level 15), Levels 8 to 10 rebuilt so each level beats the one below (Level 7 used to beat Level 10), opening checklist hints that no longer walk a piece out and back, a cheeky face that pops up on the piece that gives checkmate, four new computer opponents from Tate (Tate the grandmaster, Dylan the erratic one, Brooks the all-out attacker, Tycho the trap setter), a Two rooks vs two rooks battle in Checkmates, mate drill hints that find the quickest mate, a stronger built-in engine for hints and move ratings, quiz hints that no longer show the computer's move, fixed spelling, and five new level badges.
 - **1.4:** Learn works like Play: pick a topic and a lesson, then the board sits on top with a button row under it. New checkmate drills against a running king (two rooks, queen and rook, queen, rook, pawn to queen) with hints and undo, six new mate patterns (12 in all), and a check mark on every lesson you finish.

@@ -1,7 +1,33 @@
 # Hyper Chess server (version 2)
 
-Version 2 sends online games through this small server instead of linking the two phones directly.
-It runs on a Raspberry Pi (a Pi 3 B with Raspberry Pi OS Lite is plenty). It keeps nothing on disk.
+The Hyper Chess alpha (version 2) plays online games through this small server, so two phones never need to link up directly.
+It also keeps **online profiles**: a nickname and a PIN, with a rating that changes after every online game.
+
+It runs on a Raspberry Pi (a Pi 3 B with Raspberry Pi OS Lite is plenty).
+
+## What it keeps
+
+- For each profile: the nickname, the PIN **scrambled** (scrypt with its own salt, so the real PIN can't be read back), the rating, and the number of wins, losses and draws.
+- Sign-in tokens for the devices that stay signed in, also scrambled.
+- No emails, real names, locations or anything else. Kids play, so pick nicknames, not full names.
+- Everything is in one file, `/var/lib/hyperchess/profiles.json`, that only the server can read, plus its daily copies (see Backing up).
+- Hints and move ratings come from Stockfish running in each player's own browser, not on the Pi. The Pi only passes moves along and keeps profiles.
+
+## Ratings
+
+Ratings use **Glicko-2**, the system many chess sites use. Everyone starts at 1500 with a `?` next to the number, which means the rating is still settling.
+For the first games it moves a lot, then it settles down as more games are played. After a few weeks without playing it starts moving faster again.
+
+A game counts when both devices are signed in to different profiles, both report the same result, and the game had at least 2 moves each.
+Two players can have up to 12 rated games against each other in a day. Games against the bots don't change the online rating.
+
+## How it's locked down
+
+- It runs as its own user, `hyperchess`, which can't log in and can't read or change the rest of the Pi (home folders, system files and devices are hidden from it).
+- It only listens on the Pi itself (127.0.0.1). Tailscale Funnel carries the phones' traffic to it, so nothing new is open on your home network or router.
+- It only accepts games from the Hyper Chess site (hyperchessgame.github.io).
+- Limits: 16 KB per message, 120 messages per 10 seconds per phone, 24 connections per address, 300 in all, 5 new profiles per hour per address and 30 in all. Five wrong PINs lock a nickname for 15 minutes.
+- Security updates for the Pi install themselves every day.
 
 ## 1. Install and start it on the Pi
 
@@ -9,7 +35,7 @@ Sign in to the Pi (keyboard and screen, or SSH), then run:
 
 ```
 sudo apt update
-sudo apt install -y nodejs npm git curl
+sudo apt install -y git
 git clone https://github.com/hyperchessgame/hyperchessgame.github.io.git ~/hyperchess
 cd ~/hyperchess/server
 sh install.sh
@@ -40,8 +66,55 @@ Put the address in `channels.json` at the top of this repository, with `wss://` 
 
 The alpha only shows on the start screens while the server answers.
 
+## Forgotten PIN, or removing a profile
+
+```
+sudo systemctl stop hyperchess
+sudo -u hyperchess node /opt/hyperchess/admin.js list
+sudo -u hyperchess node /opt/hyperchess/admin.js reset-pin "Nickname" 4821
+sudo -u hyperchess node /opt/hyperchess/admin.js delete "Nickname"
+sudo systemctl start hyperchess
+```
+
+## Backing up the ratings
+
+SD cards wear out, so keep a copy of the profiles somewhere other than the Pi.
+
+- **On the Pi, by itself:** the server copies the profiles once a day to `/var/lib/hyperchess/backups/` and keeps the last 14 days.
+- **Off the Pi, now and then** (once a month is plenty): on the Pi run
+
+  ```
+  sudo tar czf ~/hyperchess-backup.tgz -C /var/lib/hyperchess .
+  ```
+
+  then on your computer, in a terminal:
+
+  ```
+  scp pi@raspberrypi.local:hyperchess-backup.tgz .
+  ```
+
+  (use your Pi's user name and name if they differ). Keep the file private: it holds the scrambled PINs.
+
+**To put a backup back** (for example on a new SD card, after step 1 above):
+
+```
+sudo systemctl stop hyperchess
+sudo tar xzf ~/hyperchess-backup.tgz -C /var/lib/hyperchess
+sudo chown -R hyperchess:hyperchess /var/lib/hyperchess
+sudo systemctl start hyperchess
+```
+
+To use one of the daily copies instead, copy it over `/var/lib/hyperchess/profiles.json` the same way, with the server stopped.
+
 ## Updating
 
 ```
-cd ~/hyperchess && git pull && sudo systemctl restart hyperchess
+cd ~/hyperchess && git pull && cd server && sh install.sh
+```
+
+## Checking on it
+
+```
+systemctl status hyperchess
+sudo journalctl -u hyperchess -n 50
 ```

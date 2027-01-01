@@ -262,6 +262,9 @@ details.card[open]>summary{margin-bottom:10px}
  .opps{gap:6px}
 }
 </style>
+<script>/* QR Code Generator for JavaScript. Copyright (c) 2009 Kazuhiko Arase. MIT license. https://github.com/kazuhikoarase/qrcode-generator */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
 </head>
 <body data-board="green">
 <div id="load">
@@ -353,6 +356,14 @@ const LEVELS=[
  {engine:true,elo:2500,sfMs:1000,depth:9,ms:2000,variety:3},
  {engine:true,elo:2700,sfMs:1500,depth:64,ms:3000,variety:0}
 ];
+// Ratings for each bot, on the same scale as online ratings (Glicko-2, where a new player starts at 1500).
+// Measured on Jan 1, 2027 in about 700 test games between the bots, with Levels 11 to 15 set by Stockfish's own rating.
+// STYLE adds to the level's number for a bot whose style plays a bit stronger or weaker at Levels 1 to 10 (Dylan at every level).
+// Levels 1 to 3 play about the same, below 100, so they show as 100 (the lowest rating shown).
+const BOT_RATINGS={levels:[-140,-70,-50,410,530,840,980,1090,1380,1720,1800,2050,2300,2500,2700],style:{"Professor Bolt":[57,57,57,57,57,57,57,57,57,57],"Granite":[0,0,0,0,0,0,0,0,0,0],"Trixie":[-36,-36,-36,-36,-36,-36,-36,-36,-36,-36],"Tate":[67,67,67,67,67,67,67,67,67,67],"Dylan":[41,41,41,0,-42,-83,-83,-83,-83,-241,-173,-262,-351,-440,-529],"Brooks":[-50,-50,-50,-50,-50,-50,-50,-50,-50,-50],"Tycho":[-53,-53,-53,-53,-53,-53,-53,-53,-53,-53]}};
+function botRating(level,opp){const o=OPPONENTS[opp]||OPPONENTS[0],base=BOT_RATINGS.levels[level-1]||1500,st=BOT_RATINGS.style[o.name];
+ let add=0;if(st){const k=level<=10||o.kind==='Erratic'?Math.min(level,st.length)-1:-1;add=k>=0?st[k]:0}
+ return Math.max(100,Math.round((base+add)/10)*10)}
 const OPPONENTS=[
  {name:'Zappy',face:'<svg viewBox="0 0 40 40"><g class="wob"><path d="M6 40q1-9 6-11l-1-2 3 1 1-2 2 2 2-1.5 1 2 2-1.5 1.5 2 2-1 1 2 3-1-1 2q5 2 6 11z" fill="#5a3a22"/><circle cx="9.5" cy="21" r="3.2" fill="#5a3a22"/><circle cx="9.5" cy="21" r="1.6" fill="#c9a27a"/><circle cx="30.5" cy="21" r="3.2" fill="#5a3a22"/><circle cx="30.5" cy="21" r="1.6" fill="#c9a27a"/><path d="M10 22q0-10 10-10t10 10q0 8-10 8t-10-8z" fill="#5a3a22"/><path d="M11 15l1-2 1.2 1.6 1-2.2 1.3 2 1-2.3 1.4 2 1.1-2.4 1.1 2.4 1.4-2 1 2.3 1.3-2 1 2.2 1.2-1.6 1 2" fill="none" stroke="#3e2615" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="20" cy="24" rx="7" ry="5" fill="#c9a27a"/><path d="M16 25.5h8" stroke="#111" stroke-width="1.4" stroke-linecap="round"/><circle cx="18.5" cy="22.5" r=".7" fill="#3e2615"/><circle cx="21.5" cy="22.5" r=".7" fill="#3e2615"/><circle cx="16" cy="11" r="5" fill="#fff" stroke="#222" stroke-width="1"/><circle cx="24.5" cy="11" r="5" fill="#fff" stroke="#222" stroke-width="1"/><g class="dart"><circle cx="16.5" cy="11.5" r="1.8" fill="#111"/><circle cx="24" cy="11.5" r="1.8" fill="#111"/></g></g></svg>',style:'Attacker',desc:'Loves captures and checks and charges at your king.',glyph:'♛',color:'#d6336c',wild:1},
  {name:'Professor Bolt',style:'Planner',desc:'Develops pieces, castles early and takes the center.',glyph:'♝',color:'#3b7dd8',wild:1},
@@ -809,6 +820,32 @@ function analyze(fen){ // every legal move scored for the side to move, best fir
  if(memo.has(fen))return memo.get(fen);const c=new Chess(fen),vm=c.moves({verbose:true}),out=[];
  for(const r of ENG.scoreAll({fen:fen,depth:3})){const m=vm.find(x=>x.from===r.m.from&&x.to===r.m.to&&(!x.promotion||x.promotion===r.m.promotion));if(m)out.push({m:m,score:r.score})}
  out.sort((x,y)=>y.score-x.score);if(memo.size>200)memo.clear();memo.set(fen,out);return out}
+
+/* --- version 2: hints and move ratings use full-strength Stockfish ---
+   It scores the best few moves of each position in the background, in the same worker the bots use.
+   If Stockfish can't load, or is slow to answer, the built-in Hyper engine's scores are used instead. */
+const AN={cache:new Map(),pend:new Map(),ms:600,pv:8};
+const anKey=m=>m.from+m.to+(m.promotion||'');
+function sfAnalyze(fen,ms){if(AN.cache.has(fen))return Promise.resolve(AN.cache.get(fen));if(AN.pend.has(fen))return AN.pend.get(fen);if(SF.state==='failed')return Promise.resolve(null);
+ const run=async()=>{if(AN.cache.has(fen))return AN.cache.get(fen);if(!(await sfBoot())||!SF.w)return null;const w=SF.w,c=new Chess(fen),vm=c.moves({verbose:true});if(!vm.length)return null;
+  const lines={};let t0=performance.now();
+  SF.info=l=>{if(l.indexOf('info ')!==0||l.indexOf(' pv ')<0||l.indexOf(' lowerbound')>=0||l.indexOf(' upperbound')>=0)return;const k=(l.match(/ multipv (\d+)/)||[0,'1'])[1],sc=l.match(/ score (cp|mate) (-?\d+)/),mv=l.match(/ pv (\S+)/),dp=l.match(/ depth (\d+)/);
+   if(!sc||!mv)return;const n=+sc[2],v=sc[1]==='cp'?n:(n>0?99000-n:-99000-n);lines[k]={u:mv[1],v:v,d:dp?+dp[1]:0}};
+  w.postMessage('setoption name UCI_LimitStrength value false');w.postMessage('setoption name MultiPV value '+Math.min(AN.pv,vm.length));w.postMessage('position fen '+fen);
+  const l=await new Promise(r=>{SF.wait={re:/^bestmove/,f:r};w.postMessage('go movetime '+(ms||AN.ms));
+   setTimeout(()=>{if(SF.wait&&SF.wait.f===r){w.postMessage('stop');setTimeout(()=>{if(SF.wait&&SF.wait.f===r){SF.wait=null;r(null)}},2000)}},(ms||AN.ms)+5000)});
+  SF.info=null;w.postMessage('setoption name MultiPV value 1');
+  // a slow phone: think a little less next time
+  const took=performance.now()-t0;if(took>(ms||AN.ms)*2.5)AN.ms=Math.max(250,AN.ms-100);
+  if(!l)return null;const out=[];for(const k of Object.keys(lines)){const x=lines[k],m=vm.find(y=>anKey(y)===x.u||(y.from+y.to===x.u.slice(0,4)&&!y.promotion&&x.u.length===4));if(m&&!out.some(o=>anKey(o.m)===anKey(m)))out.push({m:m,score:x.v})}
+  if(!out.length)return null;out.sort((a,b)=>b.score-a.score);if(AN.cache.size>300)AN.cache.clear();AN.cache.set(fen,out);return out};
+ const p=SF.q.then(run,run).catch(()=>null);SF.q=p.catch(()=>{});AN.pend.set(fen,p);p.finally(()=>AN.pend.delete(fen));return p}
+function sfOk(){return SF.state!=='failed'&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$|^127\.|\.test$/.test(location.hostname)}
+// Stockfish's scores where it has them; other moves keep the Hyper engine's view of how much worse they are
+function playAnalyze(fen){const hc=analyze(fen),sf=AN.cache.get(fen);if(!sf||!sf.length||!hc.length)return hc;
+ const top=sf[0].score,worst=sf[sf.length-1].score,hb=hc[0].score,have=new Set(sf.map(x=>anKey(x.m))),out=sf.slice();
+ for(const h of hc){if(have.has(anKey(h.m)))continue;const loss=Math.max(0,Math.min(5000,hb-h.score));out.push({m:h.m,score:Math.min(worst-1,top-loss)})}
+ out.sort((a,b)=>b.score-a.score);return out}
 function styleBonus(o,m,g,ply){const s=o.kind||o.style,early=ply<20;let v=0;const chk=m.san.indexOf('+')>=0,castle=m.flags.indexOf('k')>=0||m.flags.indexOf('q')>=0;
  if(s==='Attacker'){if(m.captured)v+=25;if(chk)v+=30;if(m.piece==='q'&&!early)v+=8}
  if(s==='Planner'){if(castle)v+=45;if(early&&(m.piece==='n'||m.piece==='b')&&(m.from[1]==='1'||m.from[1]==='8'))v+=25;if(early&&m.piece==='q')v-=30;if(['d4','e4','d5','e5','c4','c5'].indexOf(m.to)>=0)v+=10}
@@ -845,14 +882,14 @@ const SF={w:null,state:'off',boot:null,wait:null,q:Promise.resolve()};
 function sfBoot(){if(SF.boot)return SF.boot;SF.state='loading';SF.boot=new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;SF.state=ok?'ready':'failed';res(ok)};
  if(!/^https?:$/.test(location.protocol)||!/github\.io$|^localhost$|^127\.|\.test$/.test(location.hostname)){fin(false);return}
  try{const w=new Worker(SF_URL);SF.w=w;
-  w.onmessage=e=>{const l=String(e.data);if(l==='uciok')w.postMessage('isready');else if(l==='readyok'&&!done)fin(true);if(SF.wait&&SF.wait.re.test(l)){const f=SF.wait.f;SF.wait=null;f(l)}};
+  w.onmessage=e=>{const l=String(e.data);if(SF.info)SF.info(l);if(l==='uciok')w.postMessage('isready');else if(l==='readyok'&&!done)fin(true);if(SF.wait&&SF.wait.re.test(l)){const f=SF.wait.f;SF.wait=null;f(l)}};
   w.onerror=e=>{try{e.preventDefault()}catch(x){}SF.w=null;if(SF.wait){const f=SF.wait.f;SF.wait=null;f(null)}fin(false);SF.state='failed'};
   w.postMessage('uci');setTimeout(()=>fin(false),20000)}catch(e){fin(false)}});return SF.boot}
 // the game as a start position and a list of moves, so Stockfish sees repeats too
 function gameUci(g){const ms=[];let m;while((m=g.undo()))ms.push(m);const fen=g.fen(),out=[];for(let i=ms.length-1;i>=0;i--){const x=g.move({from:ms[i].from,to:ms[i].to,promotion:ms[i].promotion});out.push(x.from+x.to+(x.promotion||''))}return{fen:fen,moves:out}}
 function sfMove(g,elo,ms){const st=gameUci(g);
  const run=async()=>{if(!(await sfBoot())||!SF.w)return null;const w=SF.w;
-  w.postMessage('setoption name UCI_LimitStrength value true');w.postMessage('setoption name UCI_Elo value '+elo);
+  w.postMessage('setoption name MultiPV value 1');w.postMessage('setoption name UCI_LimitStrength value true');w.postMessage('setoption name UCI_Elo value '+elo);
   w.postMessage('position fen '+st.fen+(st.moves.length?' moves '+st.moves.join(' '):''));
   const l=await new Promise(r=>{SF.wait={re:/^bestmove/,f:r};w.postMessage('go movetime '+ms);
    setTimeout(()=>{if(SF.wait&&SF.wait.f===r){SF.wait={re:/^bestmove/,f:r};w.postMessage('stop');setTimeout(()=>{if(SF.wait&&SF.wait.f===r){SF.wait=null;r(null)}},2000)}},ms+5000)});
@@ -883,7 +920,7 @@ function describe(beforeFen,m,their){const why=[];const c=new Chess(beforeFen);c
  if(att.length&&x.san.slice(-1)!=='#'&&VAL[att[0].captured]>=300)why.push('Now threatens the '+NAME[att[0].captured]+' on '+att[0].to+'.');
  if(!why.length)why.push('A quiet move that improves the position.');return why}
 function rateMove(beforeFen,afterFen,m,their){
- const opts=analyze(beforeFen);const same=o=>o.m.from===m.from&&o.m.to===m.to&&(o.m.promotion||'')===(m.promotion||'');
+ const opts=playAnalyze(beforeFen);const same=o=>o.m.from===m.from&&o.m.to===m.to&&(o.m.promotion||'')===(m.promotion||'');
  const idx=opts.findIndex(same),best=opts[0],played=idx>=0?opts[idx].score:best.score;
  let delta=Math.max(0,best.score-played);if(best.score>50000&&played>50000)delta=0;else if(best.score>50000&&played>500)delta=Math.min(delta,150);delta=Math.min(delta,5000);
  const after=new Chess(afterFen),mate=after.in_checkmate();let key;
@@ -1052,12 +1089,13 @@ function nextTurn(){
  if(GM.over||GM.phase!=='game')return;const side=GM.sides[G.turn()];
  if(side.type==='cpu'){GM.busy=true;renderPlay();const tok=GM.token;setTimeout(()=>cpuMove(tok),GM.cfg.mode==='watch'?SETTINGS.watchDelayMs:120)}
  else if(side.type==='remote'){GM.busy=false;GM.alert=null;renderPlay();olApply()}
- else{GM.busy=false;GM.alert=null;renderPlay();const tok=GM.token,fen=G.fen();
+ else{GM.busy=false;GM.alert=null;renderPlay();const tok=GM.token,fen=G.fen();if(sfOk())sfAnalyze(fen);
   setTimeout(()=>{if(tok!==GM.token||G.fen()!==fen||view!=='play')return;if(prefs.alerts)GM.alert=findTactic(G);renderPlay();
    setTimeout(()=>{if(tok===GM.token&&G.fen()===fen)analyze(fen)},60)},350);if(GM.cfg.mode==='online')olApply()}}
 async function cpuMove(tok){
  if(tok!==GM.token||GM.over)return;if(view!=='play'||GM.paused){GM.pendingCpu=true;return}
- const t0=performance.now(),s=GM.sides[G.turn()],fen=G.fen();analyze(fen);const c0=GM.clock,m=await pickMoveA(G,s.level,s.opp,c0?clockLeft(c0,G.turn()):0);if(tok!==GM.token||G.fen()!==fen)return;
+ const t0=performance.now(),s=GM.sides[G.turn()],fen=G.fen();analyze(fen);const anP=sfOk()?sfAnalyze(fen):null;const c0=GM.clock,m=await pickMoveA(G,s.level,s.opp,c0?clockLeft(c0,G.turn()):0);if(tok!==GM.token||G.fen()!==fen)return;
+ if(anP)await Promise.race([anP,wait(1200)]);if(tok!==GM.token||G.fen()!==fen)return;
  const left=SETTINGS.cpuMinThinkMs-(performance.now()-t0);if(left>0)await wait(left);
  if(tok!==GM.token)return;if(view!=='play'||GM.paused){GM.pendingCpu=true;return}
  if(m)commit(mv(m))}
@@ -1087,9 +1125,9 @@ function endCheck(){
  else if(repCount(G)>=3)t={title:'Draw by repetition',text:'The same position came up three times, so the game is a draw.'};
  else if(+G.fen().split(' ')[4]>=100)t={title:'Draw',text:'Fifty moves passed with no capture or pawn move.'};
  if(t){GM.over=t;stopClock()}return!!t}
-async function finish(t){olResult(t);{const c=GM.cfg,me=c&&(c.mode==='cpu'?c.human:c.mode==='online'?c.me:null);stat('finish',gameTag(c)+'/'+(!t.winner?'draw':me?(t.winner===me?'win':'loss'):t.winner==='w'?'white-won':'black-won'))}GM.over=t;stopClock();GM.token++;GM.busy=false;GM.anim=false;saveGame();renderPlay();await wrapUp();showOver();renderPlay()}
+async function finish(t){olResult(t);hsReport(t);{const c=GM.cfg,me=c&&(c.mode==='cpu'?c.human:c.mode==='online'?c.me:null);stat('finish',gameTag(c)+'/'+(!t.winner?'draw':me?(t.winner===me?'win':'loss'):t.winner==='w'?'white-won':'black-won'))}GM.over=t;stopClock();GM.token++;GM.busy=false;GM.anim=false;saveGame();renderPlay();await wrapUp();showOver();renderPlay()}
 function showOver(){const o=$('#over');if(!GM.over||view!=='play'){o.hidden=true;return}o.hidden=false;
- o.innerHTML='<div class="card"><h2>'+esc(GM.over.title)+'</h2><p>'+esc(GM.over.text)+'</p>'+progressHTML()+'<div class="ovbtns">'+(GM.list.length?'<button class="btn pri" data-a="review">Review game</button>':'')+'<button class="btn quiet" data-a="look">See the board</button></div></div>'}
+ o.innerHTML='<div class="card"><h2>'+esc(GM.over.title)+'</h2><p>'+esc(GM.over.text)+'</p>'+progressHTML()+hsOverHTML()+'<div class="ovbtns">'+(GM.list.length?'<button class="btn pri" data-a="review">Review game</button>':'')+'<button class="btn quiet" data-a="look">See the board</button></div></div>'}
 $('#over').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='pftry')pfAct('pftry');else if(a==='olrematch')olAct('olrematch');else if(a==='review')startReview();else if(a==='again')startGame(GM.cfg);else if(a==='setup'){GM.phase='setup';$('#over').hidden=true;renderPlay()}else $('#over').hidden=true});
 function saveGame(){if(GM.cfg&&GM.cfg.mode==='online')return;if(!GM.cfg||GM.cfg.mode==='watch'||GM.over||!GM.list.length){store.del('game');return}
  const c=GM.clock;store.set('game',{cfg:GM.cfg,list:GM.list.map(x=>({san:x.san,color:x.color,to:x.to,rating:x.rating,from:x.from,why:x.why,bm:x.bm,bsc:x.bsc,psc:x.psc})),clock:c?{w:clockLeft(c,'w'),b:clockLeft(c,'b')}:null})}
@@ -1105,7 +1143,8 @@ function pbar(c){
  if(!GM.sides)return'';const s=GM.sides[c],mat=material(),mine=mat.caps[c].sort((a,b)=>VAL[b]-VAL[a]),d=c==='w'?mat.diff:-mat.diff;
  const o=s.type==='cpu'?OPPONENTS[s.opp]:null;
  const av='<div class="av'+(o&&o.face?' face':'')+'" style="background:'+(o?o.color:(c==='w'?'#c9c4b8':'#3a3742'))+'">'+(o&&o.face?o.face:(o?o.glyph:(c==='w'?'♔':'♚'))+'︎')+'</div>';
- const sub=o?'Level '+s.level+' · '+o.style:colorName(c);
+ let sub=o?'Level '+s.level+' · '+botRating(s.level,s.opp)+' · '+o.style:colorName(c);
+ if(GM.cfg&&GM.cfg.mode==='online'&&!o){const pr=c===GM.cfg.me?HS.me:OL.peerProf;if(pr)sub+=' · '+hsRating(pr)}
  // captured pieces: one glyph per kind with a count, so the row never wraps on a phone
  const cnt={};mine.forEach(t=>cnt[t]=(cnt[t]||0)+1);
  const caps='<span class="caps" aria-label="Captured: '+Object.keys(cnt).map(t=>cnt[t]+' '+NAME[t]+(cnt[t]>1?'s':'')).join(', ')+'">'+Object.keys(cnt).map(t=>'<span class="cp">'+GL[t]+'︎'+(cnt[t]>1?'<sub>'+cnt[t]+'</sub>':'')+'</span>').join('')+(d>0?'<em>+'+d+'</em>':'')+'</span>';
@@ -1134,7 +1173,7 @@ function renderSetup(){
  if(saved)h+='<div class="card"><h2>Your game is waiting</h2><p class="muted">'+esc(saved.cfg.mode==='pass'?(saved.cfg.p1+' vs '+saved.cfg.p2):'You vs '+OPPONENTS[saved.cfg.opp].name+', Level '+saved.cfg.level)+' · '+saved.list.length+' moves played</p><div class="row"><button class="btn pri" data-act="resume">Resume game</button><button class="btn" data-act="discard">Start fresh</button></div></div>';
  h+=onlineWaitingCard();
  h+='<div class="card stack"><h2 style="margin:0">New game</h2>'+modePick(prefs.mode);
- if(prefs.mode==='cpu')h+='<div><h3>Opponent</h3>'+oppPick('opp',prefs.opp)+'</div><div><h3>Level '+prefs.level+' of '+LEVELS.length+'</h3>'+lvlPick('level',prefs.level)+'<p class="lt-note" style="margin-top:6px">'+(prefs.level!==curPF().level?esc(curPF().name)+'\'s level is '+curPF().level+'. You can pick any level. ':'')+(prefs.level===1?'At Level 1 a gold star marks the strongest move for the piece you pick. ':'')+(LEVELS[prefs.level-1].elo?'Level '+prefs.level+' plays at about a '+LEVELS[prefs.level-1].elo+' rating'+(prefs.level===LEVELS.length?', like a grandmaster':'')+'. ':'')+(prefs.level<=5?'Undo is on at this level, to help you learn.':'No undo at Levels 6 to '+LEVELS.length+'.')+'</p></div><div><h3>You play</h3>'+seg('color',[['w','White'],['b','Black'],['r','Random']],prefs.color)+'</div>'+timeSel();
+ if(prefs.mode==='cpu')h+='<div><h3>Opponent</h3>'+oppPick('opp',prefs.opp)+'</div><div><h3>Level '+prefs.level+' of '+LEVELS.length+'</h3>'+lvlPick('level',prefs.level)+'<p class="lt-note" style="margin-top:6px">'+(prefs.level!==curPF().level?esc(curPF().name)+'\'s level is '+curPF().level+'. You can pick any level. ':'')+(prefs.level===1?'At Level 1 a gold star marks the strongest move for the piece you pick. ':'')+esc((OPPONENTS[prefs.opp]||OPPONENTS[0]).name)+' at Level '+prefs.level+' is rated about '+botRating(prefs.level,prefs.opp)+(prefs.level===LEVELS.length?', like a grandmaster':'')+'. '+(prefs.level<=5?'Undo is on at this level, to help you learn.':'No undo at Levels 6 to '+LEVELS.length+'.')+'</p></div><div><h3>You play</h3>'+seg('color',[['w','White'],['b','Black'],['r','Random']],prefs.color)+'</div>'+timeSel();
  else if(prefs.mode==='pass')h+='<p class="muted small" style="margin:0">Two people share this phone and take turns.</p><div class="grid2"><label class="f">White<input type="text" data-txt="p1" maxlength="20" value="'+esc(prefs.p1)+'"></label><label class="f">Black<input type="text" data-txt="p2" maxlength="20" value="'+esc(prefs.p2)+'"></label></div><label class="ck"><input type="checkbox" data-ck="flipEach"'+(prefs.flipEach?' checked':'')+'> Flip the board after each move</label>'+timeSel();
  else if(prefs.mode==='online')h+=onlineSetup();
  else h+='<div><h3>White</h3>'+oppPick('wOpp',prefs.wOpp)+'<div style="margin-top:8px">'+lvlPick('wLvl',prefs.wLvl)+'</div></div><div><h3>Black</h3>'+oppPick('bOpp',prefs.bOpp)+'<div style="margin-top:8px">'+lvlPick('bLvl',prefs.bLvl)+'</div></div>'+timeSel();
@@ -1221,7 +1260,7 @@ side.addEventListener('click',e=>{
  if(view==='learn'){const b=e.target.closest('[data-act]');if(b&&!b.disabled)learnAct(b.dataset.act,b.dataset);return}
  const sb=e.target.closest('[data-set]');if(sb){const k=sb.dataset.set,v=sb.dataset.v;if(k==='sound'){setSound(v==='on');renderPlay();return}prefs[k]=isNaN(+v)?v:+v;savePrefs();if(k==='theme')applyTheme();renderPlay();return}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;playAct(b.dataset.act,b.dataset)});
-side.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='olCode'){e.preventDefault();olAct('oljoin')}});
+side.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='olCode'){e.preventDefault();olAct('oljoin')}else if(e.key==='Enter'&&e.target&&e.target.id==='hsPin'){e.preventDefault();olAct(HS.me?'hstop':'hsin')}});
 side.addEventListener('toggle',e=>{const t=e.target;if(t.id==='setCard')setOpen=t.open;else if(t.id==='pfCard')pfOpen=t.open},true);
 if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(prefs.theme==='auto')applyTheme()})}catch(e){}}
 side.addEventListener('change',e=>{const t=e.target;if(view==='learn')return;
@@ -1233,13 +1272,13 @@ function playAct(a,ds){
  const mode=GM.cfg&&GM.cfg.mode;
  if(a.slice(0,2)==='rv'||a==='review'){reviewAct(a,ds||{});return}
  if(a.slice(0,2)==='pf'){pfAct(a);return}
- if(a.slice(0,2)==='ol'){olAct(a);return}
+ if(a.slice(0,2)==='ol'||a.slice(0,2)==='hs'){olAct(a);return}
  if(a==='start'){const P0=curPF();const cfg={pid:P0.id,player:P0.name,mode:prefs.mode,opp:prefs.opp,level:prefs.level,human:prefs.color==='r'?(Math.random()<.5?'w':'b'):prefs.color,time:prefs.time,p1:prefs.p1,p2:prefs.p2,wOpp:prefs.wOpp,wLvl:prefs.wLvl,bOpp:prefs.bOpp,bLvl:prefs.bLvl};store.del('game');startGame(cfg);return}
  if(a==='resume'){const s=store.get('game',null);if(s)startGame(s.cfg,s);return}
  if(a==='discard'){store.del('game');renderPlay();return}
  if(a==='setup'){if(!GM.over&&GM.list.length&&mode!=='watch')saveGame();GM.token++;stopClock();GM.phase='setup';GM.busy=false;$('#over').hidden=true;ui.marks=[];renderPlay();return}
  if(a==='flip'){ui.flip=!ui.flip;paint();renderBars();renderActions();return}
- if(a==='hint'){const o=analyze(G.fen())[0];if(!o)return;const em=engBest(G,350);const m=em&&!(em.from===o.m.from&&em.to===o.m.to)&&(analyze(G.fen()).find(x=>x.m.from===em.from&&x.m.to===em.to&&(x.m.promotion||'')===(em.promotion||''))||{score:-1e9}).score>=o.score-15?em:o.m;ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:m.from,to:m.to,col:'#3c9bff',keep:true});ui.hint=[m.from];paint();GM.msg='Hint: try '+m.san+'. '+(describe(G.fen(),m)[0]||'');renderPlay();return}
+ if(a==='hint'){const fen=G.fen(),tok=GM.token;(async()=>{let sf=AN.cache.get(fen);if(!sf&&sfOk()){GM.msg='Thinking…';renderPlay();sf=await Promise.race([sfAnalyze(fen),wait(2500)]);if(tok!==GM.token||G.fen()!==fen)return;GM.msg=null}if(sf&&sf[0]){const m=sf[0].m;ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:m.from,to:m.to,col:'#3c9bff',keep:true});ui.hint=[m.from];paint();GM.msg='Hint: try '+m.san+'. '+(describe(fen,m)[0]||'');renderPlay();return}const o=analyze(G.fen())[0];if(!o)return;const em=engBest(G,350);const m=em&&!(em.from===o.m.from&&em.to===o.m.to)&&(analyze(G.fen()).find(x=>x.m.from===em.from&&x.m.to===em.to&&(x.m.promotion||'')===(em.promotion||''))||{score:-1e9}).score>=o.score-15?em:o.m;ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:m.from,to:m.to,col:'#3c9bff',keep:true});ui.hint=[m.from];paint();GM.msg='Hint: try '+m.san+'. '+(describe(G.fen(),m)[0]||'');renderPlay();})();return}
  if(a==='showtac'&&GM.alert){ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:GM.alert.m.from,to:GM.alert.m.to,col:'#5cb030',keep:true});paint();return}
  if(a==='undo'){GM.token++;const n=mode==='pass'?1:(G.turn()===GM.cfg.human?2:1);for(let i=0;i<n;i++){G.undo();GM.list.pop()}
   GM.over=null;GM.anim=false;GM.busy=false;GM.coach=null;GM.msg=null;ui.marks=[];ui.hide.clear();const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;
@@ -1264,7 +1303,7 @@ if(!OL.dev){OL.dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(
 function olCode(skip){let c;for(let i=0;i<200;i++){c=String(10+Math.floor(Math.random()*90));if(!skip||skip.indexOf(c)<0)return c}return c}
 const olGid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const olClone=o=>JSON.parse(JSON.stringify(o));
-const olName=()=>curPF().name||'Player';
+const olName=()=>(HS.me&&HS.me.nick)||curPF().name||'Player';
 function olSeat(S){if(!S)return null;if(S.w&&S.w.dev===OL.dev)return'w';if(S.b&&S.b.dev===OL.dev)return'b';return null}
 function olSave(){if(OL.S&&OL.code)store.set('online',{code:OL.code,role:OL.role,kind:OL.tr&&OL.tr.kind,S:OL.S})}
 function olSetLink(l,msg){OL.link=l;if(msg!==undefined)OL.msg=msg;renderPlay()}
@@ -1312,14 +1351,15 @@ function makeWsPeer(url){
   _opened(){if(!this.open&&!this.dead){this.open=true;this.emit('open')}}
   _closed(){if(this.dead)return;this.dead=true;this.open=false;this.emit('close')}}
  Object.assign(WsConn.prototype,em);
- class WsPeer{constructor(id){if(id&&typeof id==='object')id=undefined;this.ev={};this.conns={};this.destroyed=false;this.disconnected=false;this.reqId=id||'';this.key=Math.random().toString(36).slice(2,14);this._go()}
+ class WsPeer{constructor(id){if(id&&typeof id==='object')id=undefined;this.ev={};this.conns={};this.destroyed=false;this.disconnected=false;this.reqId=id||'';this.key=Math.random().toString(36).slice(2,14);HS.peers.add(this);this._go()}
   _go(){let w;try{w=new WebSocket(url)}catch(e){setTimeout(()=>this.emit('error',{type:'network'}),0);return}this.ws=w;let opened=false;
    w.onopen=()=>{opened=true;w.send(JSON.stringify({t:'reg',id:this.reqId,key:this.key}))};
    w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}this._msg(m)};
    w.onclose=()=>{if(this.destroyed||this.ws!==w)return;Object.values(this.conns).forEach(c=>c._closed());this.conns={};
     if(!opened){this.emit('error',{type:'network'});return}this.disconnected=true;this.emit('disconnected')};
    w.onerror=()=>{}}
-  _msg(m){if(m.t==='open'){this.id=m.id;this.disconnected=false;this.emit('open',m.id)}
+  _msg(m){if(m.t==='open'){this.id=m.id;this.disconnected=false;if(HS.token)this._send({t:'p-tok',token:HS.token});this.emit('open',m.id)}
+   else if(/^(p-ok|p-err|p-peer|p-out|rated)$/.test(m.t)){hsOnMsg(m,this)}
    else if(m.t==='err'){if(m.cid&&this.conns[m.cid]){const c=this.conns[m.cid];delete this.conns[m.cid];c._closed()}this.emit('error',{type:m.type})}
    else if(m.t==='conn'){const c=new WsConn(this,m.cid,m.from);this.conns[m.cid]=c;this.emit('connection',c);setTimeout(()=>c._opened(),0)}
    else if(m.t==='copen'){const c=this.conns[m.cid];if(c)c._opened()}
@@ -1328,8 +1368,64 @@ function makeWsPeer(url){
   connect(id){const cid=Math.random().toString(36).slice(2,12),c=new WsConn(this,cid,id);this.conns[cid]=c;this._send({t:'conn',to:id,cid:cid});return c}
   _send(o){try{if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(o))}catch(e){}}
   reconnect(){if(this.destroyed)return;try{if(this.ws)this.ws.close()}catch(e){}this._go()}
-  destroy(){if(this.destroyed)return;this.destroyed=true;Object.values(this.conns).forEach(c=>c._closed());this.conns={};try{if(this.ws)this.ws.close()}catch(e){}}}
+  destroy(){if(this.destroyed)return;this.destroyed=true;HS.peers.delete(this);Object.values(this.conns).forEach(c=>c._closed());this.conns={};try{if(this.ws)this.ws.close()}catch(e){}}}
  Object.assign(WsPeer.prototype,em);return WsPeer}
+
+/* --- version 2: online profiles on the Hyper Chess server ---
+   A nickname and a PIN, no email. The server keeps a Glicko-2 rating that changes after every online game
+   both devices agree on. This device keeps only a sign-in token, never the PIN. */
+const HS={token:store.get('srvTok',null),me:store.get('srvMe',null),ws:null,wsP:null,idle:null,busy:false,msg:null,ok:false,top:null,peers:new Set(),wait:null,rated:{},reported:{}};
+const HS_ERR={nick:'Pick a nickname of 3 to 14 letters or numbers that starts with a letter. Use a nickname, not your full name.',
+ pin:'Pick a PIN of 4 to 8 digits. 1234, 1111 and the like are too easy to guess.',taken:'That nickname is taken. If it is yours, sign in instead.',
+ wrong:'That nickname and PIN do not match.',slow:'Too many tries. Wait a few minutes and try again.',server:'The server had a problem. Try again.',
+ token:'You were signed out. Sign in again.',down:'The Hyper Chess server is not running right now. Try again later.'};
+function hsSave(){store.set('srvTok',HS.token);store.set('srvMe',HS.me)}
+function hsSetMe(me){if(!me||typeof me.nick!=='string')return;HS.me={nick:String(me.nick).slice(0,14),rating:+me.rating||1500,prov:!!me.prov,games:+me.games||0,w:+me.w||0,l:+me.l||0,d:+me.d||0};hsSave()}
+const hsRating=me=>me?Math.round(me.rating)+(me.prov?'?':''):'';
+// a short-lived connection for signing in and the top players list
+function hsConn(){if(HS.ws&&HS.ws.readyState===1)return Promise.resolve(HS.ws);if(HS.wsP)return HS.wsP;
+ HS.wsP=serverInfo().then(sv=>new Promise(res=>{if(!sv){res(null);return}let w;try{w=new WebSocket(sv.url)}catch(e){res(null);return}
+  const t=setTimeout(()=>{try{w.close()}catch(e){}res(null)},8000);
+  w.onopen=()=>{clearTimeout(t);HS.ws=w;res(w)};w.onclose=()=>{clearTimeout(t);if(HS.ws===w)HS.ws=null;res(null);if(HS.wait){const f=HS.wait;HS.wait=null;f(null)}};w.onerror=()=>{};
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(HS.wait&&(m.t==='p-ok'||m.t==='p-err'||m.t==='p-top'||m.t==='p-out')){const f=HS.wait;HS.wait=null;f(m)}}})).finally(()=>{HS.wsP=null});return HS.wsP}
+async function hsAsk(o){const w=await hsConn();if(!w)return{t:'p-err',why:'down'};clearTimeout(HS.idle);
+ const r=await new Promise(res=>{HS.wait=res;try{w.send(JSON.stringify(o))}catch(e){HS.wait=null;res(null)}setTimeout(()=>{if(HS.wait===res){HS.wait=null;res(null)}},12000)});
+ HS.idle=setTimeout(()=>{try{if(HS.ws)HS.ws.close()}catch(e){}},60000);return r||{t:'p-err',why:'down'}}
+function hsEach(o){HS.peers.forEach(p=>{if(!p.destroyed)p._send(o)})}
+async function hsAct(a){if(HS.busy)return;const nick=($('#hsNick')||{}).value||'',pin=($('#hsPin')||{}).value||'';
+ if((a==='hsnew'||a==='hsin')&&(!nick.trim()||!pin)){HS.msg='Type a nickname and a PIN.';renderPlay();return}
+ if(a==='hstop'&&HS.top){HS.top=null;renderPlay();return}
+ HS.busy=true;HS.msg=a==='hstop'?'Getting the top players…':a==='hsout'?null:'Checking…';renderPlay();
+ let r;if(a==='hsnew')r=await hsAsk({t:'p-new',nick:nick,pin:pin});else if(a==='hsin')r=await hsAsk({t:'p-in',nick:nick,pin:pin});
+ else if(a==='hstop')r=await hsAsk({t:'p-top'});
+ else if(a==='hsout'){const tok=HS.token;hsEach({t:'p-out',token:tok});HS.token=null;HS.me=null;hsSave();HS.busy=false;HS.msg=null;renderPlay();hsAsk({t:'p-tok',token:tok}).then(()=>hsAsk({t:'p-out',token:tok}));return}
+ HS.busy=false;
+ if(r.t==='p-ok'){if(r.token)HS.token=r.token;hsSetMe(r.me);HS.msg=null;hsEach({t:'p-tok',token:HS.token})}
+ else if(r.t==='p-top'){HS.top=Array.isArray(r.list)?r.list.slice(0,20):[];HS.msg=null}
+ else HS.msg=r.why==='locked'?'Too many wrong PINs. Try again in '+(+r.mins||15)+' minutes.':(HS_ERR[r.why]||HS_ERR.server);
+ renderPlay()}
+// messages the server sends on a game connection
+function hsOnMsg(m,peer){
+ if(m.t==='p-ok'){hsSetMe(m.me);renderPlay()}
+ else if(m.t==='p-err'&&m.why==='token'){HS.token=null;HS.me=null;hsSave();HS.msg=HS_ERR.token;renderPlay()}
+ else if(m.t==='p-peer'){const c=peer.conns[m.cid];if(c)c.prof=m.prof&&typeof m.prof.nick==='string'?m.prof:null;OL.peerProf=c?c.prof:OL.peerProf;renderPlay()}
+ else if(m.t==='rated'&&typeof m.gid==='string'){HS.rated[m.gid]=m.no?{no:m.no}:{before:+m.before,after:m.me&&+m.me.rating,prov:m.me&&m.me.prov};if(m.me)hsSetMe(m.me);if(GM.over)showOver();renderPlay()}}
+// at the end of an online game, both devices tell the server the result
+function hsReport(t){if(!HS.token||!GM.cfg||GM.cfg.mode!=='online'||!OL.S||!OL.S.gid||HS.reported[OL.S.gid])return;const gid=OL.S.gid;HS.reported[gid]=1;
+ HS.peers.forEach(p=>{if(p.destroyed)return;Object.values(p.conns).forEach(c=>{if(c.open)p._send({t:'res',cid:c.cid,gid:gid,me:GM.cfg.me,winner:t.winner||null,plies:GM.list.length})})})}
+function hsOverHTML(){if(!GM.cfg||GM.cfg.mode!=='online'||!OL.S)return'';if(GM.over)hsReport(GM.over);if(!HS.me)return'<p class="small muted" style="margin:6px 0 0">Make an online profile to get a rating for your games.</p>';
+ const r=HS.rated[OL.S.gid];if(!r)return'<p class="small muted" style="margin:6px 0 0">Updating your rating…</p>';
+ if(r.no)return'<p class="small muted" style="margin:6px 0 0">'+({same:'Not rated: both devices are signed in to the same profile.',short:'Not rated: the game was too short.',differ:'Not rated: the two devices did not agree on the result.',many:'Not rated: that is enough rated games between you two for today.'}[r.no]||'This game was not rated.')+'</p>';
+ const d=Math.round(r.after-r.before);return'<div class="note ok" style="margin:10px 0 0;text-align:left">Your online rating: '+Math.round(r.before)+' → <b>'+Math.round(r.after)+(r.prov?'?':'')+'</b> ('+(d>=0?'+':'')+d+')</div>'}
+function hsCard(){let h='<div class="stack"><h3>Your online profile</h3>';
+ if(HS.me){const m=HS.me;h+='<p class="small" style="margin:0">Signed in as <b>'+esc(m.nick)+'</b>. Online rating <b>'+hsRating(m)+'</b> after '+m.games+' game'+(m.games===1?'':'s')+' ('+m.w+' wins, '+m.l+' losses, '+m.d+' draws).'+(m.prov?' The ? means your rating is still settling, so it moves fast for your first games.':'')+'</p>'+
+  '<div class="row"><button class="btn" data-act="hstop"'+(HS.busy?' disabled':'')+'>'+(HS.top?'Hide top players':'Top players')+'</button><button class="btn quiet" data-act="hsout"'+(HS.busy?' disabled':'')+'>Sign out</button></div>'}
+ else h+='<p class="small muted" style="margin:0">Pick a nickname and a PIN to get an online rating. No email needed. Use a nickname, not your full name, and keep your PIN to yourself.</p>'+
+  '<div class="row" style="flex-wrap:nowrap"><input id="hsNick" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nickname" aria-label="Nickname" style="flex:1;min-width:0"><input id="hsPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="PIN" aria-label="PIN" style="width:92px"></div>'+
+  '<div class="row"><button class="btn pri" data-act="hsin"'+(HS.busy?' disabled':'')+'>Sign in</button><button class="btn" data-act="hsnew"'+(HS.busy?' disabled':'')+'>Make a profile</button><button class="btn quiet" data-act="hstop"'+(HS.busy?' disabled':'')+'>'+(HS.top?'Hide top players':'Top players')+'</button></div>';
+ if(HS.msg)h+='<div class="note">'+esc(HS.msg)+'</div>';
+ if(HS.top)h+=HS.top.length?'<ol class="small" style="margin:0;padding-left:22px">'+HS.top.map(x=>'<li>'+esc(String(x.nick))+' · '+hsRating(x)+' <span class="muted">('+(+x.games)+' game'+(+x.games===1?'':'s')+')</span></li>').join('')+'</ol>':'<p class="small muted" style="margin:0">No rated games yet.</p>';
+ return h+'</div>'}
 /* --- transport: device to device (anywhere else) --- */
 // extra connection helpers (a relay, called TURN) can be listed in channels.json under "ice", so one can be added without changing the game
 let iceP=null;
@@ -1382,7 +1478,7 @@ function olRecv(S){if(!S||typeof S!=='object'||!Array.isArray(S.moves)||typeof S
  if(OL.auto){if(olSeat(OL.S)){OL.auto=false;clearTimeout(OL.joinTimer);OL.msg=null;olRebuild()}return}
  olApply()}
 function olChange(fn,quiet){if(OL.S&&OL.S.w&&OL.S.b)OL.fresh=false;if(!OL.S)return;const S=olClone(OL.S);fn(S);S.seq=(OL.S.seq||0)+1;OL.S=S;olSave();if(OL.tr)OL.tr.send(S);if(!quiet)olApply()}
-function olCfg(S){const me=olSeat(S);return{mode:'online',code:S.code,gid:S.gid,me:me,time:S.time,pid:curPF().id,player:olName()}}
+function olCfg(S){const me=olSeat(S);return{mode:'online',code:S.code,gid:S.gid,me:me,time:S.time,pid:curPF().id,player:(me&&S[me]&&S[me].name)||olName()}}
 function olOpp(S,me){const o=S&&S[other(me)];return o?o.name:'Waiting for a player'}
 function olRebuild(){const S=OL.S;if(!S)return;const me=olSeat(S);if(!me)return;OL.me=me;OL.applying=true;
  startGame(olCfg(S),S.moves.length?{list:S.moves.map(x=>({san:x})),clock:S.clock}:null);OL.applying=false;
@@ -1416,7 +1512,7 @@ function olCancel(){clearTimeout(OL.joinTimer);const waiting=GM.cfg&&GM.cfg.mode
  if(waiting){GM.token++;stopClock();GM.phase='setup';GM.cfg=null;$('#over').hidden=true;ui.marks=[];paint()}
  renderPlay()}
 
-async function olStart(kindInfo,code,role){olClose();OL.code=code;OL.role=role;OL.link='connecting';
+async function olStart(kindInfo,code,role){olClose();OL.peerProf=null;OL.code=code;OL.role=role;OL.link='connecting';
  if(kindInfo.kind==='db'){OL.tr=dbTransport(kindInfo.db,code);OL.tr.start();return}
  const sv=await serverInfo();if(!sv){olFail('Online play needs the Hyper Chess server, and it is not running right now. Try again later.');return}
  let Peer=makeWsPeer(sv.url);
@@ -1453,26 +1549,40 @@ function olRematch(){const S=OL.S;if(!S||!GM.cfg||GM.cfg.mode!=='online'||!GM.ov
  if(S.rematch&&S.rematch!==me){olChange(s=>{const w=s.w,b=s.b;Object.assign(s,{gid:olGid(),w:b,b:w,moves:[],clock:null,at:Date.now(),drawOffer:null,result:null,rematch:null})});return}
  if(!S.rematch)olChange(s=>{s.rematch=me})}
 function olAct(a){
+ if(a.indexOf('hs')===0){hsAct(a);return}
  if(a==='olnew'){olNew(prefs.color,prefs.time);return}
  if(a==='oljoin'){const i=$('#olCode');olJoin(i?i.value:'');return}
  if(a==='olback'){olBack();return}
  if(a==='olforget'){olForget();return}
- if(a==='olcancel'){olCancel();return}
+ if(a==='olcancel'){OL.qr=false;olCancel();return}
+ if(a==='olqr'){OL.qr=!OL.qr;renderPlay();return}
+ if(a==='oltext'){if(OL.S)olText(OL.S.code);return}
  if(a==='olrematch'){$('#over').hidden=true;olRematch();return}}
-function onlineSetup(){let h='<p class="muted small" style="margin:0">Play on two devices. One of you makes a game and gets a 2-digit number. The other picks Play online, types the number and joins.</p><p class="small" style="margin:0">You play as <b>'+esc(olName())+'</b>. You can change your name in the player card below.</p>';
+function onlineSetup(){let h='<p class="muted small" style="margin:0">Play on two devices. One of you makes a game and gets a 2-digit number. The other picks Play online, types the number and joins.</p>'+(HS.me?'':'<p class="small" style="margin:0">You play as <b>'+esc(olName())+'</b>. You can change your name in the player card below, or make an online profile.</p>')+hsCard();
  h+='<div class="stack"><h3>Make a game</h3><div><h3 class="small muted" style="margin:0 0 6px">You play</h3>'+seg('color',[['w','White'],['b','Black'],['r','Random']],prefs.color)+'</div>'+timeSel()+'<button class="btn pri" data-act="olnew"'+(OL.busy||OL.auto?' disabled':'')+'>Make a game number</button></div>';
  h+='<div class="stack"><h3>Join a game</h3><div class="row" style="flex-wrap:nowrap"><input id="olCode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="2" placeholder="00" aria-label="Game number" value="'+esc(OL.lastCode||'')+'" style="letter-spacing:.2em;font-size:24px;max-width:110px;text-align:center"><button class="btn pri" data-act="oljoin"'+(OL.busy||OL.auto?' disabled':'')+'>Join game</button></div></div>';
  if(OL.msg)h+='<div class="note">'+esc(OL.msg)+(OL.busy||OL.auto?'<div class="row" style="margin-top:8px"><button class="btn" data-act="olcancel">Cancel</button></div>':'')+'</div>';
  return h}
 function onlineWaitingCard(){const st=store.get('online',null);if(!st||!st.S||st.S.result)return'';const me=olSeat(st.S);if(!me)return'';
  return'<div class="card"><h2>Your online game is waiting</h2><p class="muted">Game '+esc(st.S.code)+' · You vs '+esc(olOpp(st.S,me))+' · '+st.S.moves.length+' moves played</p><div class="row"><button class="btn pri" data-act="olback">Go back to it</button><button class="btn" data-act="olforget">Leave it</button></div></div>'}
+
+// Invite: a link that opens this page straight into the game. It holds only the game number.
+function olInviteUrl(code){return location.origin+location.pathname+'?game='+encodeURIComponent(code)}
+function olQrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=3;let d='';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+ return'<svg viewBox="0 0 '+(n+2*m)+' '+(n+2*m)+'" width="220" height="220" role="img" aria-label="QR code for this game" style="background:#fff;border-radius:10px;display:block;margin:0 auto" shape-rendering="crispEdges"><path d="'+d+'" fill="#000"/></svg>'}catch(e){return''}}
+async function olText(code){const url=olInviteUrl(code),msg='Play Hyper Chess with me! Tap to join game '+code+': ';
+ if(navigator.share){try{await navigator.share({title:'Hyper Chess',text:msg,url:url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ location.href='sms:?&body='+encodeURIComponent(msg+url)}
+const OL_INVITE=(()=>{try{const g=new URLSearchParams(location.search).get('game');if(g&&/^[0-9]{2}$/.test(g)){history.replaceState(null,'',location.pathname+location.hash);return g}}catch(e){}return null})();
 function onlineGameCard(){const S=OL.S;if(!S)return'';const both=S.w&&S.b;let s;
  if(!both)s='Tell the other player this number. They pick Play online, type it and join.';
  else if(OL.link==='connected')s='Connected to '+esc(olOpp(S,GM.cfg.me))+'.';
  else s=esc(OL.msg||'Connecting…');
  let h='<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h3 style="margin:0">Online game</h3><p class="small muted" style="margin:4px 0 0">'+s+'</p></div><div class="olcode" aria-label="Game number">'+esc(S.code)+'</div></div>';
  if(OL.msg&&OL.link==='connected')h+='<div class="note" style="margin-top:10px">'+esc(OL.msg)+'</div>';
- if(!both)h+='<div class="row" style="margin-top:10px"><button class="btn" data-act="olcancel">Cancel this game</button></div>';
+ if(!both){h+='<div class="row" style="margin-top:10px"><button class="btn pri" data-act="olqr">'+(OL.qr?'Hide QR code':'Show QR code')+'</button><button class="btn" data-act="oltext">Text a link</button><button class="btn quiet" data-act="olcancel">Cancel this game</button></div>';
+  if(OL.qr)h+='<div style="margin-top:12px;text-align:center">'+olQrSvg(olInviteUrl(S.code))+'<p class="small muted" style="margin:8px 0 0">Someone nearby can point their phone camera here to join game '+esc(S.code)+'.</p></div>'}
  if(GM.over&&S.rematch&&S.rematch!==GM.cfg.me)h+='<p class="small" style="margin:10px 0 0"><b>'+esc(olOpp(S,GM.cfg.me))+' wants a rematch.</b></p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="olrematch">Play the rematch</button></div>';
  else if(GM.over&&S.rematch===GM.cfg.me)h+='<p class="small muted" style="margin:10px 0 0">Waiting for '+esc(olOpp(S,GM.cfg.me))+' to accept the rematch.</p>';
  return h+'</div>'}
@@ -1994,7 +2104,7 @@ const BADGES=[
  {name:'Thunder',glyph:'⚡',col:'#3b7dd8'},{name:'Storm',glyph:'⚡',col:'#16b8a6'},
  {name:'Blaze',glyph:'⚡',col:'#e0313b'},{name:'Supernova',glyph:'★',col:'#8a4fd0'},{name:'Hyper Legend',glyph:'★',col:'#c99a00'}];
 // behind the scenes: an Elo-style rating, with each computer level given a rating to play against
-const LEVEL_RATING=l=>350+150*l;
+const LEVEL_RATING=l=>Math.max(100,BOT_RATINGS.levels[l-1]||1500);
 const PROGRESS={winStreak:3,loseStreak:2,upAccuracy:85,k:40};
 const PF=store.get('profiles',null)||{list:[],cur:null};
 const savePF=()=>store.set('profiles',PF);
@@ -2011,7 +2121,7 @@ function profileCard(){const p=curPF(),b=BADGES[p.level-1],B=BADGES[p.best-1];
  h+='<p class="small" style="margin:0">'+tip+'</p>';
  if(pfEdit)h+='<div class="row"><input type="text" id="pfName" maxlength="20" placeholder="Player name" value="'+(pfEdit==='rename'?esc(p.name):'')+'" style="flex:1"><button class="btn pri" data-act="pfsave">Save</button><button class="btn" data-act="pfcancel">Cancel</button></div>';
  else h+='<div class="row"><button class="btn" data-act="pfnew">Add a player</button><button class="btn" data-act="pfrename">Rename</button></div>';
- h+='<p class="small" style="margin:0">'+p.games+' games: '+p.wins+' wins, '+p.losses+' losses, '+p.draws+' draws. Rating '+Math.round(p.rating)+'. Best badge: '+B.name+'.</p><div class="row">'+BADGES.map((x,i)=>'<div title="'+x.name+'" style="opacity:'+(i<p.best?1:.22)+'">'+badgeHTML(i+1)+'</div>').join('')+'</div></div></details>';
+ h+='<p class="small" style="margin:0">'+p.games+' games: '+p.wins+' wins, '+p.losses+' losses, '+p.draws+' draws. Practice rating against the bots '+Math.round(p.rating)+'. Best badge: '+B.name+'.</p><div class="row">'+BADGES.map((x,i)=>'<div title="'+x.name+'" style="opacity:'+(i<p.best?1:.22)+'">'+badgeHTML(i+1)+'</div>').join('')+'</div></div></details>';
  return h}
 function pfAct(a){
  if(a==='pfnew'){pfEdit='new';renderPlay();const i=$('#pfName');if(i)i.focus();return}
@@ -2131,9 +2241,10 @@ function statsInit(){if(CHANNEL==='main'||!window.fetch||!/^https?:$/.test(locat
   sc.onload=()=>{STATS.on=true;const q=STATS.q.splice(0);q.forEach(e=>{try{window.goatcounter.count(e)}catch(x){}})};document.head.appendChild(sc)}).catch(()=>{})}
 
 /* ===== start up ===== */
+if(OL_INVITE){prefs.mode='online';OL.lastCode=OL_INVITE}
 ctl=playCtl;G=GM.g;paint();renderPlay();
 const ld=$('#load');ld.classList.add('ready');$('#loadMsg').textContent='Pick sound or quiet. You can change it any time at the top.';
-function enter(sound){prefs.sound=sound;savePrefs();sndIcon();if(sound){audio();SND.chime()}ld.classList.add('gone');setTimeout(()=>ld.hidden=true,450)}
+function enter(sound){prefs.sound=sound;savePrefs();sndIcon();if(sound){audio();SND.chime()}ld.classList.add('gone');setTimeout(()=>ld.hidden=true,450);if(OL_INVITE&&!OL.S&&!OL.busy){prefs.mode='online';setView('play');renderPlay();olJoin(OL_INVITE)}}
 statsInit();stat('visit');
 $('#goSound').onclick=()=>enter(true);$('#goMute').onclick=()=>enter(false);
 window.__hc={PF:PF,DS:DS,dHint:dHint,drillHint:drillHint,gSolve:gSolve,eBest:eBest,lessonsOf:lessonsOf,learnState:()=>({lcat:lcat,lphase:lphase,lii:lii,quiz:quiz,done:done,lidx:lidx}),curPF:curPF,ui:ui,GM:GM,RV:RV,startReview:startReview,moveAcc:moveAcc,rvGo:rvGo,analyze:analyze,pickMove:pickMove,detect:detect,rateMove:rateMove,LINES:LINES,startGame:startGame,commit:commit,OL:OL,olRecv:olRecv,olNew:olNew,olJoin:olJoin,olKind:olKind,get G(){return G}};
