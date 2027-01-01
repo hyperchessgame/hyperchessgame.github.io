@@ -1078,7 +1078,7 @@ function buildSides(cfg){
 function flipFor(cfg){return cfg?(cfg.mode==='cpu'?cfg.human==='b':cfg.mode==='online'?cfg.me==='b':(cfg.mode==='pass'&&prefs.flipEach?G.turn()==='b':false)):false}
 function gameTag(cfg){if(!cfg)return'game';return cfg.mode==='cpu'?'computer-level-'+cfg.level:cfg.mode==='watch'?'watch':cfg.mode==='online'?'online':'two-players'}
 function startGame(cfg,resume){if(!resume)stat('start',gameTag(cfg));
- moreOpen=false;toTop();GM.token++;memo.clear();GM.cfg=cfg;GM.sides=buildSides(cfg);GM.g=new Chess();G=GM.g;GM.list=[];GM.over=null;GM.busy=false;GM.anim=false;GM.coach=null;GM.alert=null;GM.drawOffer=null;GM.resignArm=false;GM.paused=false;GM.phase='game';GM.msg=null;GM.recorded=false;GM.progress=null;
+ moreOpen=false;toTop();GM.token++;memo.clear();GM.cfg=cfg;GM.sides=buildSides(cfg);GM.g=new Chess();G=GM.g;GM.list=[];GM.over=null;GM.busy=false;GM.anim=false;GM.coach=null;GM.alert=null;GM.drawOffer=null;GM.resignArm=false;GM.paused=false;GM.phase='game';GM.msg=null;GM.recorded=false;GM.progress=null;GM.botGid=null;if(!resume)cfg.helped=false;
  const tc=TIMES.find(t=>t[0]===cfg.time)||TIMES[3];GM.clock=tc[2]?{w:tc[2]*1000,b:tc[2]*1000,inc:tc[3]*1000,run:null,t:0}:null;
  if(resume){for(const x of resume.list){const m=G.move(x.san);if(!m)break;GM.list.push(x)}if(GM.clock&&resume.clock){GM.clock.w=resume.clock.w;GM.clock.b=resume.clock.b;if(G.history().length)GM.clock.run=G.turn();GM.clock.t=performance.now()}
   const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null}else ui.last=null;
@@ -1279,9 +1279,9 @@ function playAct(a,ds){
  if(a==='discard'){store.del('game');renderPlay();return}
  if(a==='setup'){if(!GM.over&&GM.list.length&&mode!=='watch')saveGame();GM.token++;stopClock();GM.phase='setup';GM.busy=false;$('#over').hidden=true;ui.marks=[];renderPlay();return}
  if(a==='flip'){ui.flip=!ui.flip;paint();renderBars();renderActions();return}
- if(a==='hint'){const fen=G.fen(),tok=GM.token;(async()=>{let sf=AN.cache.get(fen);if(!sf&&sfOk()){GM.msg='Thinking…';renderPlay();sf=await Promise.race([sfAnalyze(fen),wait(2500)]);if(tok!==GM.token||G.fen()!==fen)return;GM.msg=null}if(sf&&sf[0]){const m=sf[0].m;ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:m.from,to:m.to,col:'#3c9bff',keep:true});ui.hint=[m.from];paint();GM.msg='Hint: try '+m.san+'. '+(describe(fen,m)[0]||'');renderPlay();return}const o=analyze(G.fen())[0];if(!o)return;const em=engBest(G,350);const m=em&&!(em.from===o.m.from&&em.to===o.m.to)&&(analyze(G.fen()).find(x=>x.m.from===em.from&&x.m.to===em.to&&(x.m.promotion||'')===(em.promotion||''))||{score:-1e9}).score>=o.score-15?em:o.m;ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:m.from,to:m.to,col:'#3c9bff',keep:true});ui.hint=[m.from];paint();GM.msg='Hint: try '+m.san+'. '+(describe(G.fen(),m)[0]||'');renderPlay();})();return}
+ if(a==='hint'){const fen=G.fen(),tok=GM.token;if(GM.cfg)GM.cfg.helped=true;(async()=>{let sf=AN.cache.get(fen);if(!sf&&sfOk()){GM.msg='Thinking…';renderPlay();sf=await Promise.race([sfAnalyze(fen),wait(2500)]);if(tok!==GM.token||G.fen()!==fen)return;GM.msg=null}if(sf&&sf[0]){const m=sf[0].m;ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:m.from,to:m.to,col:'#3c9bff',keep:true});ui.hint=[m.from];paint();GM.msg='Hint: try '+m.san+'. '+(describe(fen,m)[0]||'');renderPlay();return}const o=analyze(G.fen())[0];if(!o)return;const em=engBest(G,350);const m=em&&!(em.from===o.m.from&&em.to===o.m.to)&&(analyze(G.fen()).find(x=>x.m.from===em.from&&x.m.to===em.to&&(x.m.promotion||'')===(em.promotion||''))||{score:-1e9}).score>=o.score-15?em:o.m;ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:m.from,to:m.to,col:'#3c9bff',keep:true});ui.hint=[m.from];paint();GM.msg='Hint: try '+m.san+'. '+(describe(G.fen(),m)[0]||'');renderPlay();})();return}
  if(a==='showtac'&&GM.alert){ui.marks=ui.marks.filter(x=>x.t!=='arrow');ui.marks.push({t:'arrow',from:GM.alert.m.from,to:GM.alert.m.to,col:'#5cb030',keep:true});paint();return}
- if(a==='undo'){GM.token++;const n=mode==='pass'?1:(G.turn()===GM.cfg.human?2:1);for(let i=0;i<n;i++){G.undo();GM.list.pop()}
+ if(a==='undo'){GM.token++;if(GM.cfg)GM.cfg.helped=true;const n=mode==='pass'?1:(G.turn()===GM.cfg.human?2:1);for(let i=0;i<n;i++){G.undo();GM.list.pop()}
   GM.over=null;GM.anim=false;GM.busy=false;GM.coach=null;GM.msg=null;ui.marks=[];ui.hide.clear();const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;
   if(GM.clock){stopClock();if(h.length)GM.clock.run=G.turn(),GM.clock.t=performance.now()}
   if(mode==='pass'&&prefs.flipEach)ui.flip=G.turn()==='b';paint();saveGame();nextTurn();return}
@@ -1391,7 +1391,7 @@ function hsConn(){if(HS.ws&&HS.ws.readyState===1)return Promise.resolve(HS.ws);i
  HS.wsP=serverInfo().then(sv=>new Promise(res=>{if(!sv){res(null);return}let w;try{w=new WebSocket(sv.url)}catch(e){res(null);return}
   const t=setTimeout(()=>{try{w.close()}catch(e){}res(null)},8000);
   w.onopen=()=>{clearTimeout(t);HS.ws=w;res(w)};w.onclose=()=>{clearTimeout(t);if(HS.ws===w)HS.ws=null;res(null);if(HS.wait){const f=HS.wait;HS.wait=null;f(null)}};w.onerror=()=>{};
-  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(HS.wait&&(m.t==='p-ok'||m.t==='p-err'||m.t==='p-top'||m.t==='p-out')){const f=HS.wait;HS.wait=null;f(m)}}})).finally(()=>{HS.wsP=null});return HS.wsP}
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(HS.wait&&(m.t==='p-ok'||m.t==='p-err'||m.t==='p-top'||m.t==='p-out'||m.t==='rated')){const f=HS.wait;HS.wait=null;f(m)}}})).finally(()=>{HS.wsP=null});return HS.wsP}
 async function hsAsk(o){const w=await hsConn();if(!w)return{t:'p-err',why:'down'};clearTimeout(HS.idle);
  const r=await new Promise(res=>{HS.wait=res;try{w.send(JSON.stringify(o))}catch(e){HS.wait=null;res(null)}setTimeout(()=>{if(HS.wait===res){HS.wait=null;res(null)}},12000)});
  HS.idle=setTimeout(()=>{try{if(HS.ws)HS.ws.close()}catch(e){}},60000);return r||{t:'p-err',why:'down'}}
@@ -1415,14 +1415,24 @@ function hsOnMsg(m,peer){
  else if(m.t==='p-peer'){const c=peer.conns[m.cid];if(c)c.prof=m.prof&&typeof m.prof.nick==='string'?m.prof:null;OL.peerProf=c?c.prof:OL.peerProf;renderPlay()}
  else if(m.t==='rated'&&typeof m.gid==='string'){HS.rated[m.gid]=m.no?{no:m.no}:{before:+m.before,after:m.me&&+m.me.rating,prov:m.me&&m.me.prov};if(m.me)hsSetMe(m.me);if(GM.over)showOver();renderPlay()}}
 // at the end of an online game, both devices tell the server the result
-function hsReport(t){if(!HS.token||!GM.cfg||GM.cfg.mode!=='online'||!OL.S||!OL.S.gid||HS.reported[OL.S.gid])return;const gid=OL.S.gid;HS.reported[gid]=1;
+function hsReport(t){if(!HS.token||!GM.cfg||GM.cfg.mode!=='online'||!OL.S||!OL.S.gid||HS.reported[OL.S.gid])return;const gid=OL.S.gid;HS.reported[gid]=1;setTimeout(()=>{if(!HS.rated[gid]){HS.rated[gid]={no:'late'};if(GM.over)showOver();renderPlay()}},20000);
  HS.peers.forEach(p=>{if(p.destroyed)return;Object.values(p.conns).forEach(c=>{if(c.open)p._send({t:'res',cid:c.cid,gid:gid,me:GM.cfg.me,winner:t.winner||null,plies:GM.list.length})})})}
-function hsOverHTML(){if(!GM.cfg||GM.cfg.mode!=='online'||!OL.S)return'';if(GM.over)hsReport(GM.over);if(!HS.me)return'<p class="small muted" style="margin:6px 0 0">Make an online profile to get a rating for your games.</p>';
- const r=HS.rated[OL.S.gid];if(!r)return'<p class="small muted" style="margin:6px 0 0">Updating your rating…</p>';
- if(r.no)return'<p class="small muted" style="margin:6px 0 0">'+({same:'Not rated: both devices are signed in to the same profile.',short:'Not rated: the game was too short.',differ:'Not rated: the two devices did not agree on the result.',many:'Not rated: that is enough rated games between you two for today.'}[r.no]||'This game was not rated.')+'</p>';
+
+// games against the bots count toward the online rating too, at each bot's measured rating.
+// The server replays the moves; games where a hint or an undo was used are not rated.
+async function hsReportBot(){const c=GM.cfg;if(!HS.token||!c||c.mode!=='cpu'||!GM.over)return;if(GM.botGid)return;const gid='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);GM.botGid=gid;
+ const s=GM.sides[other(c.human)],o=OPPONENTS[s.opp]||OPPONENTS[0],t=GM.over,h=G.history({verbose:true});
+ const how=G.in_checkmate()?'mate':/^Time/.test(t.title)?'time':/resigned/.test(t.text||'')?'resign':!t.winner?'draw':'';
+ if(!how){HS.rated[gid]={no:'bad'};return}
+ const a=await hsAsk({t:'p-tok',token:HS.token});if(!a||a.t!=='p-ok'){HS.rated[gid]={no:a&&a.why==='token'?'anon':'down'};if(a&&a.why==='token'){HS.token=null;HS.me=null;hsSave()}if(GM.over)showOver();return}hsSetMe(a.me);
+ const r=await hsAsk({t:'botres',gid:gid,lv:s.level,bot:o.name,color:c.human,how:how,winner:t.winner||null,helped:!!c.helped,moves:h.map(m=>m.from+m.to+(m.promotion||''))});
+ HS.rated[gid]=r&&r.t==='rated'?(r.no?{no:r.no}:{before:+r.before,after:r.me&&+r.me.rating,prov:r.me&&r.me.prov}):{no:'down'};if(r&&r.me)hsSetMe(r.me);if(GM.botGid===gid&&GM.over)showOver();renderPlay()}
+function hsOverHTML(){const cpu=GM.cfg&&GM.cfg.mode==='cpu';if(!GM.cfg||!(cpu||(GM.cfg.mode==='online'&&OL.S)))return'';if(!cpu&&GM.over)hsReport(GM.over);if(!HS.me)return'<p class="small muted" style="margin:6px 0 0">Make an online profile (Play online) to get a rating for your games.</p>';
+ if(cpu&&GM.list.length<4)return'<p class="small muted" style="margin:6px 0 0">Not rated: a game needs at least 2 moves each to count.</p>';const r=HS.rated[cpu?GM.botGid:OL.S.gid];if(!r)return'<p class="small muted" style="margin:6px 0 0">Updating your rating…</p>';
+ if(r.no)return'<p class="small muted" style="margin:6px 0 0">'+({same:'Not rated: both devices are signed in to the same profile.',short:'Not rated: a game needs at least 2 moves each to count.',anon:'Not rated: the other player is not signed in to an online profile.',late:'Not rated: the other device did not send the result. It may have left the game early.',differ:'Not rated: the two devices did not agree on the result.',many:'Not rated: that is enough rated games for today.',help:'Not rated: a hint or an undo was used in this game.',down:'Not rated: the Hyper Chess server did not answer.',bad:'This game could not be rated.'}[r.no]||'This game was not rated.')+'</p>';
  const d=Math.round(r.after-r.before);return'<div class="note ok" style="margin:10px 0 0;text-align:left">Your online rating: '+Math.round(r.before)+' → <b>'+Math.round(r.after)+(r.prov?'?':'')+'</b> ('+(d>=0?'+':'')+d+')</div>'}
 function hsCard(){let h='<div class="stack"><h3>Your online profile</h3>';
- if(HS.me){const m=HS.me;h+='<p class="small" style="margin:0">Signed in as <b>'+esc(m.nick)+'</b>. Online rating <b>'+hsRating(m)+'</b> after '+m.games+' game'+(m.games===1?'':'s')+' ('+m.w+' wins, '+m.l+' losses, '+m.d+' draws).'+(m.prov?' The ? means your rating is still settling, so it moves fast for your first games.':'')+'</p>'+
+ if(HS.me){const m=HS.me;h+='<p class="small" style="margin:0">Signed in as <b>'+esc(m.nick)+'</b>. Online rating <b>'+hsRating(m)+'</b> after '+m.games+' rated game'+(m.games===1?'':'s')+' ('+m.w+' wins, '+m.l+' losses, '+m.d+' draws). Online games and games against the bots both count, unless you use a hint or an undo.'+(m.prov?' The ? means your rating is still settling, so it moves fast for your first games.':'')+'</p>'+
   '<div class="row"><button class="btn" data-act="hstop"'+(HS.busy?' disabled':'')+'>'+(HS.top?'Hide top players':'Top players')+'</button><button class="btn quiet" data-act="hsout"'+(HS.busy?' disabled':'')+'>Sign out</button></div>'}
  else h+='<p class="small muted" style="margin:0">Pick a nickname and a PIN to get an online rating. No email needed. Use a nickname, not your full name, and keep your PIN to yourself.</p>'+
   '<div class="row" style="flex-wrap:nowrap"><input id="hsNick" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nickname" aria-label="Nickname" style="flex:1;min-width:0"><input id="hsPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="PIN" aria-label="PIN" style="width:92px"></div>'+
@@ -2161,7 +2171,7 @@ async function levelUpFx(g){SND.fanfare();setTimeout(()=>SND.funk(),650);if(redu
  await Promise.all([anim(s,[{transform:'scale(0) rotate(-180deg)'},{transform:'scale(1.15) rotate(10deg)',offset:.35},{transform:'scale(1) rotate(0)',offset:.8},{transform:'scale(.9)',opacity:0}],{duration:2400,easing:'ease-out'}),
   anim(t,[{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.1)',opacity:1,offset:.3},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-50%) scale(1)',opacity:0}],{duration:2400})]);
  s.remove();t.remove()}
-async function wrapUp(){const g=recordResult();GM.progress=g;if(g&&g.up)await levelUpFx(g)}
+async function wrapUp(){const g=recordResult();hsReportBot();GM.progress=g;if(g&&g.up)await levelUpFx(g)}
 side.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pfName'){e.preventDefault();pfAct('pfsave')}});
 
 /* ===== game review: step through every move with its rating ===== */

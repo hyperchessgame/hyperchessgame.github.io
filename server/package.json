@@ -3,9 +3,16 @@
   "version": "2.0.0",
   "description": "Hyper Chess game server: relays online games between two phones",
   "main": "hyperchess-server.js",
-  "engines": { "node": ">=18" },
-  "scripts": { "start": "node hyperchess-server.js" },
-  "dependencies": { "ws": "^8.18.0" },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node hyperchess-server.js"
+  },
+  "dependencies": {
+    "chess.js": "^0.10.3",
+    "ws": "^8.18.0"
+  },
   "license": "MIT",
   "private": true
 }

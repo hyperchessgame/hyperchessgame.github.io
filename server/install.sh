@@ -25,7 +25,7 @@ sudo systemctl enable --now unattended-upgrades >/dev/null 2>&1 || true
 echo "== Server user and files"
 id hyperchess >/dev/null 2>&1 || sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin hyperchess
 sudo install -d -o root -g root -m 755 /opt/hyperchess
-sudo install -o root -g root -m 644 hyperchess-server.js glicko2.js admin.js package.json package-lock.json /opt/hyperchess/
+sudo install -o root -g root -m 644 hyperchess-server.js glicko2.js bots.js admin.js package.json package-lock.json /opt/hyperchess/
 ( cd /opt/hyperchess && sudo npm ci --omit=dev --ignore-scripts --no-audit --no-fund )
 sudo chown -R root:root /opt/hyperchess && sudo chmod -R go-w /opt/hyperchess
 # older installs (before the profiles) ran from this folder as the normal user

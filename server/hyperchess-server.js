@@ -11,6 +11,8 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 const G = require('./glicko2.js');
+const BOTS = require('./bots.js');
+const { Chess } = require('chess.js');
 
 const PORT = +process.env.PORT || 8787;
 const HOST = process.env.HOST || '127.0.0.1';            // Tailscale Funnel reaches it on this machine
@@ -29,6 +31,8 @@ const TRIES_PER_SOCKET = 12;            // sign-in tries on one connection
 const TOKENS_PER_PROFILE = 6;           // devices that stay signed in
 const RATED_PER_PAIR_DAY = 12;          // rated games between the same two players in a day
 const MIN_PLIES = 4;                    // a game needs at least 2 moves each to be rated
+const BOT_GAMES_PER_DAY = 40;           // rated games against the bots, per player per day
+const BOT_RD = 60;                      // how sure we are of a bot's rating (measured in about 700 games)
 
 const ID_RE = /^[a-z0-9-]{1,64}$/;
 const NICK_RE = /^[A-Za-z][A-Za-z0-9 _-]{2,13}$/;
@@ -135,6 +139,7 @@ wss.on('connection', (ws, req) => {
     if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
     if (m.t.startsWith('p-')) { profileMsg(ws, m).catch(e => { console.error(e.message); send(ws, { t: 'p-err', why: 'server' }); }); return; }
     if (m.t === 'res') { resultMsg(ws, m); return; }
+    if (m.t === 'botres') { botResult(ws, m); return; }
     if (m.t === 'reg') {
       let id = typeof m.id === 'string' && m.id ? m.id.toLowerCase() : rid();
       const key = typeof m.key === 'string' ? m.key.slice(0, 40) : '';
@@ -239,7 +244,9 @@ function resultMsg(ws, m) {
   const me = m.me === 'w' || m.me === 'b' ? m.me : null, win = m.winner === 'w' || m.winner === 'b' ? m.winner : null;
   const plies = Number.isInteger(m.plies) ? m.plies : 0;
   const other = ws.conns.get(cid);
-  if (!gid || !me || !other || !ws.prof) return;
+  if (!gid || !me || !other) return;
+  // a game against someone who isn't signed in can't be rated: say so at once
+  if (!ws.prof || !other.prof) { if (ws.prof) send(ws, { t: 'rated', gid, no: 'anon' }); return; }
   const now = Date.now(), first = results.get(gid);
   if (!first) { results.set(gid, { ws, prof: ws.prof, me, win, plies, at: now }); setTimeout(() => results.delete(gid), 600e3).unref(); return; }
   if (first.done || first.ws === ws || first.ws !== other) return;
@@ -265,6 +272,47 @@ function resultMsg(ws, m) {
   tellPeers(first.ws); tellPeers(ws);
   // old per-pair counters
   for (const k of Object.keys(DB.pairs)) if (DB.pairs[k].day !== day) delete DB.pairs[k];
+}
+
+
+// a game against a bot, played on the phone. The server replays the moves to check that they are legal and
+// that the result fits the last position; a game with a hint or an undo is not rated.
+const botSeen = new Map(); // game id -> time
+setInterval(() => { const now = Date.now(); for (const [k, t] of botSeen) if (now - t > 864e5) botSeen.delete(k); }, 3600e3).unref();
+function botResult(ws, m) {
+  const gid = typeof m.gid === 'string' ? m.gid.slice(0, 40) : '';
+  const no = why => send(ws, { t: 'rated', gid, no: why, bot: true });
+  if (!gid) return;
+  const p = ws.prof && DB.profiles[ws.prof];
+  if (!p) return no('anon');
+  if (botSeen.has(ws.prof + '|' + gid)) return;
+  botSeen.set(ws.prof + '|' + gid, Date.now());
+  if (m.helped) return no('help');
+  const lv = m.lv, name = m.bot, me = m.color, how = m.how;
+  if (!Number.isInteger(lv) || lv < 1 || lv > 15 || BOTS.NAMES.indexOf(name) < 0 || (me !== 'w' && me !== 'b')) return no('bad');
+  const moves = Array.isArray(m.moves) ? m.moves : [];
+  if (moves.length > 600 || !moves.every(u => typeof u === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u))) return no('bad');
+  if (moves.length < MIN_PLIES) return no('short');
+  const c = new Chess();
+  for (const u of moves) if (!c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || 'q' })) return no('bad');
+  // who won, from the last position
+  let score;
+  if (how === 'mate') { if (!c.in_checkmate()) return no('bad'); score = c.turn() === me ? 0 : 1; }
+  else if (how === 'draw') { if (!(c.in_draw() || c.in_stalemate() || c.in_threefold_repetition() || c.insufficient_material())) return no('bad'); score = .5; }
+  else if (how === 'resign') { if (c.game_over()) return no('bad'); score = 0; }            // only the player resigns
+  else if (how === 'time' && (m.winner === 'w' || m.winner === 'b')) { if (c.game_over() || (m.winner === me && moves.length < 40)) return no('bad'); score = m.winner === me ? 1 : 0; }
+  else return no('bad');
+  const now = Date.now(), day = new Date(now).toISOString().slice(0, 10), key = 'bot|' + ws.prof;
+  const pc = DB.pairs[key] && DB.pairs[key].day === day ? DB.pairs[key] : (DB.pairs[key] = { day, n: 0 });
+  if (pc.n >= BOT_GAMES_PER_DAY) return no('many');
+  pc.n++;
+  const before = Math.round(p.r), br = BOTS.botRating(lv, name);
+  const np = G.update({ r: p.r, rd: G.aged(p, now), vol: p.vol }, { r: br, rd: BOT_RD, vol: .06 }, score);
+  Object.assign(p, np, { last: now, games: p.games + 1 });
+  if (score === 1) p.w++; else if (score === 0) p.l++; else p.d++;
+  save();
+  send(ws, { t: 'rated', gid, before, me: shown(p, now), bot: true, botRating: br });
+  tellPeers(ws);
 }
 
 // drop phones that went away without saying so

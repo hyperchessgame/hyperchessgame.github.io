@@ -18,8 +18,12 @@ It runs on a Raspberry Pi (a Pi 3 B with Raspberry Pi OS Lite is plenty).
 Ratings use **Glicko-2**, the system many chess sites use. Everyone starts at 1500 with a `?` next to the number, which means the rating is still settling.
 For the first games it moves a lot, then it settles down as more games are played. After a few weeks without playing it starts moving faster again.
 
-A game counts when both devices are signed in to different profiles, both report the same result, and the game had at least 2 moves each.
-Two players can have up to 12 rated games against each other in a day. Games against the bots don't change the online rating.
+An **online game** counts when both devices are signed in to different profiles, both report the same result, and the game had at least 2 moves each.
+Two players can have up to 12 rated games against each other in a day.
+
+A **game against a bot** counts too, at that bot's measured rating for its level (Level 10 is about 1720, Level 15 is 2700).
+The phone sends the moves and the server replays them to check they are legal and that the result fits the last position.
+It needs at least 2 moves each, and it isn't rated if a hint or an undo was used. Up to 40 bot games a day count for each player.
 
 ## How it's locked down
 

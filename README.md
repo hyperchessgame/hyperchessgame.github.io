@@ -47,7 +47,7 @@ Everything is in `index.html`. Open it in a browser, or serve the folder with an
 
 - **2.0 (alpha):** everything in 1.7, plus:
   - online play through the Hyper Chess server on a Raspberry Pi (see `server/`), so two phones no longer need to link up directly. The alpha only shows on the start screens while the server is running;
-  - online profiles with a nickname and PIN (no email), and a Glicko-2 rating that changes after every online game;
+  - online profiles with a nickname and PIN (no email), and a Glicko-2 rating that changes after every online game and every game against a bot (no hints or undo);
   - a rating for every bot at every level, on the same scale;
   - hints and move ratings from full-strength Stockfish in the browser (the built-in engine takes over if Stockfish can't load);
   - Invite: a QR code for someone nearby, or a link to text a friend, that opens straight into the game.
