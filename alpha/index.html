@@ -72,6 +72,7 @@ body[data-anim="off"] .face *{animation:none!important}
 header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right),calc((100% - 1240px)/2 + 16px)) 8px max(12px,env(safe-area-inset-left),calc((100% - 1240px)/2 + 16px));background:var(--panel);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0}
 .brand svg{width:34px;height:34px;flex:none}
+.bname{display:flex;flex-direction:column;min-width:0}.hver{font:700 11px/1.2 Rubik,sans-serif;color:#ffd60a;letter-spacing:.03em;margin-top:2px}.hver:empty{display:none}
 .brand b{font:italic 800 24px/1 Rubik,sans-serif;white-space:nowrap}
 nav{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
 nav button{min-height:38px;padding:0 14px;border-radius:9px;border:0;background:transparent;font-weight:500;cursor:pointer;color:var(--muted)}
@@ -288,14 +289,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
  function health(sv){try{if(!sv||typeof sv.url!=='string'||!/^wss?:\/\/[a-z0-9.-]+(:\d+)?\/ws$/i.test(sv.url))return Promise.resolve(false);
   var u=sv.url.replace(/^ws/i,'http').replace(/\/ws$/,'/health'),ctl=window.AbortController?new AbortController():null;if(ctl)setTimeout(function(){ctl.abort()},3000);
   return fetch(u,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){return r.ok}).catch(function(){return false})}catch(e){return Promise.resolve(false)}}
- fetch('/channels.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c)return;
+ fetch('/channels.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c)return;if(t&&c[here]&&/^[0-9.]+$/.test(String(c[here].version)))t.textContent=(here==='beta'?'Beta':'Alpha')+' version '+c[here].version;
   ['main','beta','alpha'].forEach(function(k){if(k===here||!c[k]||!c[k].live||!/^\/[a-z\/]*$/.test(c[k].path))return;
    var a=document.createElement('a');a.href=c[k].path;a.textContent=names[k]+' '+String(c[k].version||'');
    (c[k].needs==='server'?health(c.server):Promise.resolve(true)).then(function(ok){if(!ok)return;box.appendChild(a);box.hidden=false})})}).catch(function(){})})();
 </script>
 
 <header>
- <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ffd60a"/><path d="M0 32h32v32H14A14 14 0 0 1 0 50zM32 0h18a14 14 0 0 1 14 14v18H32z" fill="#f0bf00"/><path d="M37 7 19 36h12l-5 21 20-31H34z" fill="#1c1a21"/></svg><b>Hyper Chess</b></div>
+ <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ffd60a"/><path d="M0 32h32v32H14A14 14 0 0 1 0 50zM32 0h18a14 14 0 0 1 14 14v18H32z" fill="#f0bf00"/><path d="M37 7 19 36h12l-5 21 20-31H34z" fill="#1c1a21"/></svg><span class="bname"><b>Hyper Chess</b><small class="hver" id="hver"></small></span></div>
  <nav><button id="navPlay" aria-current="true">Play</button><button id="navLearn" aria-current="false">Learn</button></nav>
  <button class="snd" id="sndBtn" aria-pressed="false"></button>
 </header>
@@ -1380,6 +1381,9 @@ const HS_ERR={nick:'Pick a nickname of 3 to 14 letters or numbers that starts wi
  wrong:'That nickname and PIN do not match.',slow:'Too many tries. Wait a few minutes and try again.',server:'The server had a problem. Try again.',
  token:'You were signed out. Sign in again.',down:'The Hyper Chess server is not running right now. Try again later.'};
 function hsSave(){store.set('srvTok',HS.token);store.set('srvMe',HS.me)}
+// once signed in, the online nickname is this player's name in every kind of game on this device
+function hsUseNick(force){if(!HS.me||!HS.me.nick)return;const p=curPF(),dflt=n=>!n||/^Player( \d)?$/.test(n);
+ if(p&&(force||dflt(p.name))&&p.name!==HS.me.nick){p.name=HS.me.nick;savePF()}if(dflt(prefs.p1)||force&&prefs.p1===(p&&p.name)){prefs.p1=HS.me.nick;savePrefs()}}
 function hsSetMe(me){if(!me||typeof me.nick!=='string')return;HS.me={nick:String(me.nick).slice(0,14),rating:+me.rating||1500,prov:!!me.prov,games:+me.games||0,w:+me.w||0,l:+me.l||0,d:+me.d||0};hsSave()}
 const hsRating=me=>me?Math.round(me.rating)+(me.prov?'?':''):'';
 // a short-lived connection for signing in and the top players list
@@ -1400,7 +1404,7 @@ async function hsAct(a){if(HS.busy)return;const nick=($('#hsNick')||{}).value||'
  else if(a==='hstop')r=await hsAsk({t:'p-top'});
  else if(a==='hsout'){const tok=HS.token;hsEach({t:'p-out',token:tok});HS.token=null;HS.me=null;hsSave();HS.busy=false;HS.msg=null;renderPlay();hsAsk({t:'p-tok',token:tok}).then(()=>hsAsk({t:'p-out',token:tok}));return}
  HS.busy=false;
- if(r.t==='p-ok'){if(r.token)HS.token=r.token;hsSetMe(r.me);HS.msg=null;hsEach({t:'p-tok',token:HS.token})}
+ if(r.t==='p-ok'){if(r.token)HS.token=r.token;hsSetMe(r.me);hsUseNick(true);HS.msg=null;hsEach({t:'p-tok',token:HS.token})}
  else if(r.t==='p-top'){HS.top=Array.isArray(r.list)?r.list.slice(0,20):[];HS.msg=null}
  else HS.msg=r.why==='locked'?'Too many wrong PINs. Try again in '+(+r.mins||15)+' minutes.':(HS_ERR[r.why]||HS_ERR.server);
  renderPlay()}
@@ -2242,10 +2246,12 @@ function statsInit(){if(CHANNEL==='main'||!window.fetch||!/^https?:$/.test(locat
 
 /* ===== start up ===== */
 if(OL_INVITE){prefs.mode='online';OL.lastCode=OL_INVITE}
+hsUseNick(false);
 ctl=playCtl;G=GM.g;paint();renderPlay();
 const ld=$('#load');ld.classList.add('ready');$('#loadMsg').textContent='Pick sound or quiet. You can change it any time at the top.';
 function enter(sound){prefs.sound=sound;savePrefs();sndIcon();if(sound){audio();SND.chime()}ld.classList.add('gone');setTimeout(()=>ld.hidden=true,450);if(OL_INVITE&&!OL.S&&!OL.busy){prefs.mode='online';setView('play');renderPlay();olJoin(OL_INVITE)}}
 statsInit();stat('visit');
+{const e=$('#hver');if(e&&CHANNEL!=='main')e.textContent=(CHANNEL==='beta'?'Beta ':'Alpha ')+VERSION}
 $('#goSound').onclick=()=>enter(true);$('#goMute').onclick=()=>enter(false);
 window.__hc={PF:PF,DS:DS,dHint:dHint,drillHint:drillHint,gSolve:gSolve,eBest:eBest,lessonsOf:lessonsOf,learnState:()=>({lcat:lcat,lphase:lphase,lii:lii,quiz:quiz,done:done,lidx:lidx}),curPF:curPF,ui:ui,GM:GM,RV:RV,startReview:startReview,moveAcc:moveAcc,rvGo:rvGo,analyze:analyze,pickMove:pickMove,detect:detect,rateMove:rateMove,LINES:LINES,startGame:startGame,commit:commit,OL:OL,olRecv:olRecv,olNew:olNew,olJoin:olJoin,olKind:olKind,get G(){return G}};
 }
