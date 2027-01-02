@@ -1,7 +1,5 @@
 {
-  "main":  {"version": "1.5", "path": "/",       "live": true},
-  "beta":  {"version": "1.6", "path": "/beta/",  "live": true},
-  "alpha": {"version": "2.0", "path": "/alpha/", "live": true, "needs": "server"},
+  "main":   {"version": "2.0", "path": "/", "live": true},
   "server": {"url": "wss://pi.tail739196.ts.net/ws"},
-  "stats": {"goatcounter": "hyperchess"}
+  "stats":  {"goatcounter": "hyperchess"}
 }
