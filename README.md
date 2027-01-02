@@ -20,7 +20,11 @@ Earlier versions (1.5, 1.6 and 1.7) are in this repository's history.
 - **Two players on one phone** and **Watch** (bots play bots).
 - **Move ratings and hints:** every move is rated, from Brilliant to Dumb move, by full-strength Stockfish in the browser.
 - **Game review:** step through a finished game with accuracy for each side and the better move shown.
-- **Learn:** lessons and drills on how pieces move, checkmates, tactics, openings and defenses.
+- **Learn:** lessons and drills on how pieces move, checkmates, tactics, openings, defenses and game skills (finishing a won game without a stalemate, keeping your king safe, using your clock, and a Scholar's mate drill that repeats until you stop it 5 times in a row).
+- **Ghost mode** in Learn drills shows the best 3 moves ahead as faded pieces. It never appears in games.
+- **My coach** (on your profile): looks at your Hyper Chess games and, if you link it, your public chess.com games. It picks the top 3 things to work on in each Learn section, with one-tap buttons to the lessons, and gives one tip after each game. Every tip is marked Hyper Chess or chess.com so you can see where it came from.
+- **Replay your biggest mistakes:** the coach lists your biggest blunders. Replay from the move before against the computer at the level you pick, and see what went wrong at the end.
+- **Stats:** the server keeps anonymous counts (a random device ID and the device's time zone, no names or addresses). The owner's profile sees a Stats page with visitors, places, games, ratings over time and the list of profiles (never PINs).
 
 ## How online play connects
 

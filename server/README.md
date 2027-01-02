@@ -1,6 +1,6 @@
 # Hyper Chess server (version 2)
 
-The Hyper Chess alpha (version 2) plays online games through this small server, so two phones never need to link up directly.
+Hyper Chess plays online games through this small server, so two phones never need to link up directly.
 It also keeps **online profiles**: a nickname and a PIN, with a rating that changes after every online game.
 
 It runs on a Raspberry Pi (a Pi 3 B with Raspberry Pi OS Lite is plenty).
@@ -11,7 +11,11 @@ It runs on a Raspberry Pi (a Pi 3 B with Raspberry Pi OS Lite is plenty).
 - Sign-in tokens for the devices that stay signed in, also scrambled.
 - No emails, real names, locations or anything else. Kids play, so pick nicknames, not full names.
 - Everything is in one file, `/var/lib/hyperchess/profiles.json`, that only the server can read, plus its daily copies (see Backing up).
-- Hints and move ratings come from Stockfish running in each player's own browser, not on the Pi. The Pi only passes moves along and keeps profiles.
+- Each rated game adds the new rating to a short history (for the ratings chart on the Stats page).
+- **Coach notes** for each profile: how often each kind of mistake came up (like "lost to the Scholar's mate" or "lost on time") and up to 10 of the biggest blunders (the position before and the move played). These come from the player's own phone after each game, and are kept apart from anything from chess.com.
+- **chess.com games**, only for a profile that linked its chess.com username: the server downloads that player's public finished games from chess.com's public API (no password), keeps a copy in `/var/lib/hyperchess/chesscom/`, and saves the same kind of coach notes, marked as chess.com. Unlinking removes the notes. It checks for new games once a day.
+- **Usage counts** in `/var/lib/hyperchess/stats.json`: per day, how many devices opened the game and how many games were started and finished (by kind, and how many were rated). Each device is a random ID the game makes up, with its time zone (like America/New_York) as the only hint of where it is. No IP addresses, names or exact places are kept. Bots and one-time visits are marked. Counts older than about 13 months are dropped.
+- Hints and move ratings come from Stockfish running in each player's own browser, not on the Pi.
 
 ## Ratings
 
@@ -25,9 +29,16 @@ A **game against a bot** counts too, at that bot's measured rating for its level
 The phone sends the moves and the server replays them to check they are legal and that the result fits the last position.
 It needs at least 2 moves each, and it isn't rated if a hint or an undo was used. Up to 40 bot games a day count for each player.
 
+## Stats page
+
+Only the profiles in the `ADMINS` setting can open it. It is `cool212dad` to start with (set in the systemd unit that `install.sh` writes; more than one can be listed, separated by commas).
+Sign in to that profile in the game, open **Player and settings**, then **Profile**, and tap **Stats**.
+It shows visitors per day, returning and one-time devices, bots, games per day, where players are (by time zone), ratings over time and the profiles with their rating, games and record. PINs and their scrambled copies are never sent to it.
+
 ## How it's locked down
 
 - It runs as its own user, `hyperchess`, which can't log in and can't read or change the rest of the Pi (home folders, system files and devices are hidden from it).
+- The only place it connects out to is api.chess.com, for profiles that linked a chess.com username.
 - It only listens on the Pi itself (127.0.0.1). Tailscale Funnel carries the phones' traffic to it, so nothing new is open on your home network or router.
 - It only accepts games from the Hyper Chess site (hyperchessgame.github.io).
 - Limits: 16 KB per message, 120 messages per 10 seconds per phone, 24 connections per address, 300 in all, 5 new profiles per hour per address and 30 in all. Five wrong PINs lock a nickname for 15 minutes.
@@ -68,7 +79,7 @@ Put the address in `channels.json` at the top of this repository, with `wss://` 
 "server": {"url": "wss://raspberrypi.tail1234.ts.net/ws"}
 ```
 
-The alpha only shows on the start screens while the server answers.
+Online play and profiles only work while the server answers.
 
 ## Forgotten PIN, or removing a profile
 

@@ -13,10 +13,15 @@ const { WebSocketServer } = require('ws');
 const G = require('./glicko2.js');
 const BOTS = require('./bots.js');
 const { Chess } = require('chess.js');
+const { Stats } = require('./stats.js');
+const { THEMES } = require('./themes.js');
+const CC = require('./chesscom.js');
 
 const PORT = +process.env.PORT || 8787;
 const HOST = process.env.HOST || '127.0.0.1';            // Tailscale Funnel reaches it on this machine
 const DATA_DIR = process.env.STATE_DIRECTORY || process.env.DATA_DIR || path.join(__dirname, 'data');
+// profiles that may open the stats dashboard (nicknames, any capitals)
+const ADMINS = new Set((process.env.ADMINS || 'cool212dad').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://hyperchessgame.github.io').split(',').map(s => s.trim()).filter(Boolean);
 
 // limits
@@ -71,7 +76,8 @@ function backup() {
   } catch (e) { console.error('backup failed:', e.message); }
 }
 setTimeout(backup, 60e3).unref(); setInterval(backup, 3600e3).unref();
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { save(true); process.exit(0); });
+const STATS = Stats(DATA_DIR);
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { save(true); STATS.save(true); process.exit(0); });
 
 const keyOf = nick => nick.toLowerCase().replace(/\s+/g, ' ').trim();
 const sha = s => crypto.createHash('sha256').update(s).digest('base64url');
@@ -82,6 +88,8 @@ function shown(p, now) {
   const rd = G.aged(p, now || Date.now());
   return { nick: p.nick, rating: Math.round(p.r), prov: rd > 110, games: p.games, w: p.w, l: p.l, d: p.d };
 }
+// rating after each rated game, for the stats page; the first entry is the starting rating
+function noteRating(p, now, before) { p.hist = (p.hist && p.hist.length ? p.hist : [{ t: now - 1000, r: Math.round(before) }]).concat({ t: now, r: Math.round(p.r) }).slice(-300); }
 function issueToken(p) {
   const t = crypto.randomBytes(32).toString('base64url');
   p.tokens = (p.tokens || []).concat({ h: sha(t), at: Date.now() }).slice(-TOKENS_PER_PROFILE);
@@ -140,6 +148,7 @@ wss.on('connection', (ws, req) => {
     if (m.t.startsWith('p-')) { profileMsg(ws, m).catch(e => { console.error(e.message); send(ws, { t: 'p-err', why: 'server' }); }); return; }
     if (m.t === 'res') { resultMsg(ws, m); return; }
     if (m.t === 'botres') { botResult(ws, m); return; }
+    if (m.t === 'ev') { if (allow('ev:' + ws.ip, 60, 60e3)) STATS.event(m); return; }
     if (m.t === 'reg') {
       let id = typeof m.id === 'string' && m.id ? m.id.toLowerCase() : rid();
       const key = typeof m.key === 'string' ? m.key.slice(0, 40) : '';
@@ -187,12 +196,13 @@ function tellPeers(ws) {
 }
 function signIn(ws, key, token) {
   ws.prof = key; const p = DB.profiles[key];
-  send(ws, { t: 'p-ok', me: shown(p), token: token || undefined });
+  send(ws, { t: 'p-ok', me: Object.assign(shown(p), { admin: ADMINS.has(key) || undefined }), token: token || undefined });
   tellPeers(ws);
 }
 
 async function profileMsg(ws, m) {
   const now = Date.now();
+  if (m.t === 'p-dash' || m.t === 'p-coach' || m.t === 'p-getcoach' || m.t === 'p-cc' || m.t === 'p-ccsync') { coachMsg(ws, m); return; }
   if (m.t === 'p-top') {
     const list = Object.values(DB.profiles).filter(p => p.games > 0).map(p => shown(p, now))
       .sort((a, b) => (a.prov - b.prov) || (b.rating - a.rating)).slice(0, 20);
@@ -264,7 +274,9 @@ function resultMsg(ws, m) {
   const A = { r: a.r, rd: G.aged(a, now), vol: a.vol }, B = { r: b.r, rd: G.aged(b, now), vol: b.vol };
   const na = G.update(A, B, sa), nb = G.update(B, A, 1 - sa);
   const before = [Math.round(a.r), Math.round(b.r)];
+  const ra = a.r, rb = b.r;
   Object.assign(a, na, { last: now, games: a.games + 1 }); Object.assign(b, nb, { last: now, games: b.games + 1 });
+  noteRating(a, now, ra); noteRating(b, now, rb);
   if (sa === 1) { a.w++; b.l++; } else if (sa === 0) { a.l++; b.w++; } else { a.d++; b.d++; }
   save();
   send(first.ws, { t: 'rated', gid, before: before[0], me: shown(a, now), opp: shown(b, now) });
@@ -308,11 +320,91 @@ function botResult(ws, m) {
   pc.n++;
   const before = Math.round(p.r), br = BOTS.botRating(lv, name);
   const np = G.update({ r: p.r, rd: G.aged(p, now), vol: p.vol }, { r: br, rd: BOT_RD, vol: .06 }, score);
+  const rp = p.r;
   Object.assign(p, np, { last: now, games: p.games + 1 });
+  noteRating(p, now, rp);
   if (score === 1) p.w++; else if (score === 0) p.l++; else p.d++;
   save();
   send(ws, { t: 'rated', gid, before, me: shown(p, now), bot: true, botRating: br });
   tellPeers(ws);
+}
+
+
+// ---------- the coach: what each player can work on, from Hyper Chess games and chess.com ----------
+const CC_RE = /^[A-Za-z0-9_-]{3,25}$/;
+function coachOf(p) { return p.coach || (p.coach = { hc: { g: 0, w: 0, l: 0, d: 0, th: {}, bl: [], day: '', n: 0 } }); }
+function coachView(p) {
+  const c = coachOf(p), cc = p.cc || null;
+  const bl = (c.hc.bl || []).concat(cc && cc.bl ? cc.bl : []).sort((a, b) => b.drop - a.drop).slice(0, 10);
+  return { t: 'p-coach', hc: { g: c.hc.g, w: c.hc.w, l: c.hc.l, d: c.hc.d, th: c.hc.th }, cc: cc ? { user: cc.user, at: cc.at, status: cc.status, g: cc.g || 0, w: cc.w || 0, l: cc.l || 0, d: cc.d || 0, th: cc.th || {}, tc: cc.tc || {} } : null, bl };
+}
+const sockets = key => [...wss.clients].filter(w => w.prof === key);
+let syncing = null;
+async function ccSync(key) {
+  const p = DB.profiles[key]; if (!p || !p.cc || syncing) return;
+  syncing = key; p.cc.status = 'fetching'; p.cc.asked = Date.now();
+  for (const w of sockets(key)) send(w, coachView(p));
+  try {
+    const user = p.cc.user.toLowerCase();
+    const games = await CC.fetchGames(user, path.join(DATA_DIR, 'chesscom', user), 12);
+    const sig = games.length + ':' + games.reduce((x, g) => Math.max(x, g.end_time || 0), 0);
+    const q0 = DB.profiles[key];
+    const a = q0 && q0.cc && q0.cc.sig === sig && q0.cc.q0.cc.g ? null : await CC.analyzeAll(games, user);  // nothing new: keep what we had
+    const q = DB.profiles[key];
+    if (q && q.cc && q.cc.user.toLowerCase() === user) Object.assign(q.cc, a || {}, { at: Date.now(), status: 'ok', sig });
+  } catch (e) {
+    const q = DB.profiles[key];
+    if (q && q.cc) q.cc.status = e.code === 404 ? 'nouser' : 'error';
+    console.error('chess.com sync for one profile failed:', e.message);
+  }
+  syncing = null; save();
+  const q = DB.profiles[key]; if (q) for (const w of sockets(key)) send(w, coachView(q));
+}
+// refresh linked chess.com games a few times a day
+setInterval(() => { const now = Date.now(); for (const [k, p] of Object.entries(DB.profiles)) if (p.cc && p.cc.status !== 'nouser' && now - (p.cc.at || 0) > 24 * 3600e3) { ccSync(k); break; } }, 600e3).unref();
+
+function okFen(f) { if (typeof f !== 'string' || f.length > 100) return false; try { return new Chess().load(f); } catch (e) { return false; } }
+const short = (x, n) => typeof x === 'string' ? x.slice(0, n) : null;
+function coachMsg(ws, m) {
+  const p = ws.prof && DB.profiles[ws.prof];
+  if (!p) { send(ws, { t: 'p-err', why: 'anon' }); return; }
+  const now = Date.now();
+  if (m.t === 'p-dash') {
+    if (!ADMINS.has(ws.prof)) { send(ws, { t: 'p-err', why: 'admin' }); return; }
+    const profiles = Object.values(DB.profiles).map(q => Object.assign(shown(q, now), { made: q.made, last: q.last, cc: !!(q.cc && q.cc.user), hist: (q.hist || []).slice(-60) }))
+      .sort((a, b) => b.games - a.games || b.rating - a.rating);
+    send(ws, { t: 'p-dash', stats: STATS.summary(60), profiles });
+    return;
+  }
+  if (m.t === 'p-getcoach') { send(ws, coachView(p)); return; }
+  if (m.t === 'p-cc') {
+    const user = typeof m.user === 'string' ? m.user.trim() : '';
+    if (user === '') { delete p.cc; save(); send(ws, coachView(p)); return; }
+    if (!CC_RE.test(user)) { send(ws, { t: 'p-err', why: 'ccuser' }); return; }
+    p.cc = { user, at: 0, status: 'fetching' }; save(); send(ws, coachView(p)); ccSync(ws.prof); return;
+  }
+  if (m.t === 'p-ccsync') {
+    if (p.cc && now - (p.cc.asked || 0) > 10 * 60e3) ccSync(ws.prof); else send(ws, coachView(p));
+    return;
+  }
+  if (m.t === 'p-coach') {   // one finished Hyper Chess game: its themes and worst moves
+    const c = coachOf(p), day = new Date(now).toISOString().slice(0, 10);
+    if (c.hc.day !== day) { c.hc.day = day; c.hc.n = 0; }
+    if (++c.hc.n > 60) return;
+    const gid = short(m.gid, 40);
+    if (!gid || (c.hc.gids || []).indexOf(gid) >= 0) return;
+    c.hc.gids = (c.hc.gids || []).concat(gid).slice(-100);
+    const out = m.outcome === 'win' ? 'w' : m.outcome === 'loss' ? 'l' : m.outcome === 'draw' ? 'd' : null;
+    if (!out) return;
+    c.hc.g++; c.hc[out]++;
+    if (m.th && typeof m.th === 'object') for (const k of Object.keys(m.th).slice(0, 20)) if (THEMES[k]) c.hc.th[k] = (c.hc.th[k] || 0) + 1;
+    if (Array.isArray(m.bl)) for (const b of m.bl.slice(0, 3)) {
+      if (!b || !okFen(b.fen) || !Number.isInteger(b.drop) || b.drop < 100 || b.drop > 100000) continue;
+      c.hc.bl.push({ src: 'hc', fen: b.fen, played: short(b.played, 10), best: short(b.best, 10), drop: Math.min(b.drop, 5000), when: now, vs: short(b.vs, 30), tc: short(m.kind, 10) });
+    }
+    c.hc.bl.sort((a, b) => b.drop - a.drop || b.when - a.when); c.hc.bl = c.hc.bl.slice(0, 10);
+    save(); send(ws, coachView(p));
+  }
 }
 
 // drop phones that went away without saying so

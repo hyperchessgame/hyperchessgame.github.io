@@ -25,7 +25,7 @@ sudo systemctl enable --now unattended-upgrades >/dev/null 2>&1 || true
 echo "== Server user and files"
 id hyperchess >/dev/null 2>&1 || sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin hyperchess
 sudo install -d -o root -g root -m 755 /opt/hyperchess
-sudo install -o root -g root -m 644 hyperchess-server.js glicko2.js bots.js admin.js package.json package-lock.json /opt/hyperchess/
+sudo install -o root -g root -m 644 hyperchess-server.js glicko2.js bots.js admin.js stats.js themes.js chesscom.js package.json package-lock.json /opt/hyperchess/
 ( cd /opt/hyperchess && sudo npm ci --omit=dev --ignore-scripts --no-audit --no-fund )
 sudo chown -R root:root /opt/hyperchess && sudo chmod -R go-w /opt/hyperchess
 # older installs (before the profiles) ran from this folder as the normal user
@@ -44,6 +44,8 @@ Group=hyperchess
 WorkingDirectory=/opt/hyperchess
 ExecStart=$(command -v node) /opt/hyperchess/hyperchess-server.js
 Environment=PORT=8787 HOST=127.0.0.1 NODE_ENV=production
+# profiles that may open the stats dashboard, comma separated
+Environment=ADMINS=cool212dad
 StateDirectory=hyperchess
 StateDirectoryMode=0700
 Restart=always
@@ -75,8 +77,7 @@ SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged
 UMask=0077
-IPAddressDeny=any
-IPAddressAllow=localhost
+# the server reaches out only to api.chess.com (for linked chess.com games), so outside network access stays on
 MemoryMax=200M
 TasksMax=64
 LimitNOFILE=1024
