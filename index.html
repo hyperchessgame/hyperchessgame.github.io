@@ -256,6 +256,10 @@ body.sheeton{overflow:hidden}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .modes.m3{grid-template-columns:repeat(3,minmax(0,1fr))}.modes.m3 .mode{flex-direction:column;gap:4px;text-align:center;padding:10px 6px;min-height:0}.modes.m3 .mode i{width:auto}
 .linkbtn{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;padding:4px 0;cursor:pointer;align-self:flex-start}.linkbtn[aria-pressed="true"]{color:var(--ink);font-weight:700;text-decoration:none}
+#pfCard>summary{display:flex;align-items:center}
+.botrow{display:flex;gap:8px;align-items:stretch}.botrow .opp{flex:1;min-width:0}.opp .chev{margin-left:auto;font-size:22px;color:var(--muted);padding-left:4px}
+.stepper.mini{gap:4px;flex:none}.stepper.mini button{width:40px;height:auto;min-height:44px}.stepper.mini b{min-width:46px;text-align:center;font-size:20px;line-height:1.05}.stepper.mini b span{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.joinrow{display:flex;gap:8px;align-items:center}.joinrow .lbl{font-size:14px;color:var(--muted);flex:none}
 .pickrow{display:flex;gap:8px;align-items:stretch}.pickrow .opp{flex:1;min-width:0}.pickrow>.btn{flex:none}
 .stepper{display:flex;align-items:center;gap:10px}.stepper button{width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:700 22px/1 Rubik,sans-serif;cursor:pointer}.stepper button:disabled{opacity:.35}.stepper b{font-size:17px;min-width:96px;text-align:center}
 details.opts>summary{font-size:14px;color:var(--muted);font-weight:700}details.opts[open]>summary{margin-bottom:10px}details.opts .stack{gap:12px}
@@ -1189,10 +1193,12 @@ function renderBars(){const pb=$('#pBot'),pt=$('#pTop');if(view!=='play'||GM.pha
  const bot=ui.flip?'b':'w';setHTML(pb,pbar(bot));setHTML(pt,pbar(other(bot)))}
 const seg=(name,opts,cur)=>'<div class="seg">'+opts.map(o=>'<button data-set="'+name+'" data-v="'+o[0]+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+o[1]+'</button>').join('')+'</div>';
 const OPPOPEN={};
-function oppPick(name,cur){const sel=OPPONENTS[+cur]||OPPONENTS[0];if(!OPPOPEN[name]){const o=sel;return'<div class="pickrow"><button class="opp" data-act="oppopen" data-n="'+name+'" aria-pressed="true" aria-label="'+esc(o.name)+', tap to pick another bot"><div class="av'+(o.face?' face':'')+'" style="background:'+o.color+'">'+(o.face||o.glyph+'︎')+'</div><div><b>'+o.name+'</b><span>'+o.style+'</span></div></button><button class="btn" data-act="oppopen" data-n="'+name+'">Change</button></div>'}
+function oppPick(name,cur,lvName,lv,role){const sel=OPPONENTS[+cur]||OPPONENTS[0];if(!OPPOPEN[name]){const o=sel;return'<div class="botrow"><button class="opp" data-act="oppopen" data-n="'+name+'" aria-pressed="true" aria-label="'+(role?role+': ':'')+esc(o.name)+', tap to pick another bot"><div class="av'+(o.face?' face':'')+'" style="background:'+o.color+'">'+(o.face||o.glyph+'︎')+'</div><div><b>'+o.name+'</b><span>'+(role?role+' · ':'')+o.style+'</span></div><span class="chev" aria-hidden="true">›</span></button>'+(lvName?lvlMini(lvName,lv):'')+'</div>'}
  return'<div class="opps">'+OPPONENTS.map((o,i)=>'<button class="opp" data-set="'+name+'" data-v="'+i+'" aria-pressed="'+(i===+cur)+'"><div class="av'+(o.face?' face':'')+'" style="background:'+o.color+'">'+(o.face||o.glyph+'︎')+'</div><div><b>'+o.name+'</b><span>'+o.style+'</span></div></button>').join('')+'</div><p class="lt-note" style="margin:6px 0 0">'+esc(sel.name)+': '+esc(sel.desc)+'</p>'}
 const MODES=[['online','⇄','Online','Two phones'],['cpu','♞','Computer','Play a bot'],['watch','◉','Watch','Bots play bots'],['pass','♙','Two players','Share this phone']];
-const modePick=cur=>'<div class="modes m3" role="group" aria-label="Game mode">'+MODES.filter(m=>m[0]!=='pass').map(m=>'<button class="mode" data-set="mode" data-v="'+m[0]+'" aria-pressed="'+(m[0]===cur)+'"><i aria-hidden="true">'+m[1]+'︎</i><div><b>'+m[2]+'</b><span>'+m[3]+'</span></div></button>').join('')+'</div><button class="linkbtn" data-set="mode" data-v="pass" aria-pressed="'+(cur==='pass')+'">'+(cur==='pass'?'Two players on one phone':'Or play two people on one phone')+'</button>';
+const modePick=cur=>'<div class="modes m3" role="group" aria-label="Game mode">'+MODES.filter(m=>m[0]!=='pass').map(m=>'<button class="mode" data-set="mode" data-v="'+m[0]+'" aria-pressed="'+(m[0]===cur)+'"><i aria-hidden="true">'+m[1]+'︎</i><div><b>'+m[2]+'</b><span>'+m[3]+'</span></div></button>').join('')+'</div>';
+const passLink=cur=>'<button class="linkbtn" data-set="mode" data-v="'+(cur==='pass'?'online':'pass')+'" style="align-self:center">'+(cur==='pass'?'Back to playing on two phones':'Two people on one phone')+'</button>';
+function lvlMini(name,cur){cur=+cur;const n=LEVELS.length;return'<div class="stepper mini" role="group" aria-label="Level"><button data-set="'+name+'" data-v="'+Math.max(1,cur-1)+'" aria-label="Easier level"'+(cur<=1?' disabled':'')+'>−</button><b><span>Level</span>'+cur+'</b><button data-set="'+name+'" data-v="'+Math.min(n,cur+1)+'" aria-label="Harder level"'+(cur>=n?' disabled':'')+'>+</button></div>'}
 function lvlPick(name,cur){cur=+cur;const n=LEVELS.length;return'<div class="stepper"><button data-set="'+name+'" data-v="'+Math.max(1,cur-1)+'" aria-label="Easier level"'+(cur<=1?' disabled':'')+'>−</button><b>Level '+cur+'<span class="muted small" style="display:block;font-weight:500">of '+n+'</span></b><button data-set="'+name+'" data-v="'+Math.min(n,cur+1)+'" aria-label="Harder level"'+(cur>=n?' disabled':'')+'>+</button></div>'}
 const timeSel=()=>'<label class="f">Time per player<select data-sel="time">'+TIMES.map(t=>'<option value="'+t[0]+'"'+(t[0]===prefs.time?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></label>';
 
@@ -1214,12 +1220,12 @@ function renderSetup(){
  const saved=store.get('game',null);let h='';
  if(saved)h+='<div class="card"><h2>Your game is waiting</h2><p class="muted">'+esc(saved.cfg.mode==='pass'?(saved.cfg.p1+' vs '+saved.cfg.p2):'You vs '+OPPONENTS[saved.cfg.opp].name+', Level '+saved.cfg.level)+' · '+saved.list.length+' moves played</p><div class="row"><button class="btn pri" data-act="resume">Resume game</button><button class="btn" data-act="discard">Start fresh</button></div></div>';
  h+=onlineWaitingCard();
- h+='<div class="card stack"><h2 style="margin:0">New game</h2>'+modePick(prefs.mode);
- if(prefs.mode==='cpu')h+='<div><h3>Opponent</h3>'+oppPick('opp',prefs.opp)+'</div><div>'+lvlPick('level',prefs.level)+'<p class="lt-note" style="margin-top:6px">'+(prefs.level===1?'At Level 1 a gold star marks the strongest move for the piece you pick. ':'')+esc((OPPONENTS[prefs.opp]||OPPONENTS[0]).name)+' at Level '+prefs.level+' is rated about '+botRating(prefs.level,prefs.opp)+(prefs.level===LEVELS.length?', like a grandmaster':'')+'. '+(prefs.level<=5?'Undo is on at this level, to help you learn.':'No undo at Levels 6 to '+LEVELS.length+'.')+'</p></div>'+optsCard(true,true);
+ h+='<div class="card stack">'+modePick(prefs.mode);
+ if(prefs.mode==='cpu')h+='<div>'+oppPick('opp',prefs.opp,'level',prefs.level)+'<p class="lt-note" style="margin:6px 0 0">Rated about '+botRating(prefs.level,prefs.opp)+(prefs.level===LEVELS.length?', like a grandmaster':'')+' · '+(prefs.level<=5?'Undo on':'No undo')+(prefs.level===1?' · A gold star shows the best move':'')+'</p></div>'+optsCard(true,true);
  else if(prefs.mode==='pass')h+='<p class="muted small" style="margin:0">Two people share this phone and take turns.</p><div class="grid2"><label class="f">White<input type="text" data-txt="p1" maxlength="20" value="'+esc(prefs.p1)+'"></label><label class="f">Black<input type="text" data-txt="p2" maxlength="20" value="'+esc(prefs.p2)+'"></label></div><label class="ck"><input type="checkbox" data-ck="flipEach"'+(prefs.flipEach?' checked':'')+'> Flip the board after each move</label>'+optsCard(false,false);
  else if(prefs.mode==='online')h+=onlineSetup();
- else h+='<div><h3>White</h3>'+oppPick('wOpp',prefs.wOpp)+'<div style="margin-top:8px">'+lvlPick('wLvl',prefs.wLvl)+'</div></div><div><h3>Black</h3>'+oppPick('bOpp',prefs.bOpp)+'<div style="margin-top:8px">'+lvlPick('bLvl',prefs.bLvl)+'</div></div>'+optsCard(false,false);
- if(prefs.mode!=='online')h+='<button class="btn pri startbtn" data-act="start">'+(prefs.mode==='watch'?'Start watching':'Start game')+'</button>';h+='</div>'+'<details class="card" id="menuCard"'+(menuOpen?' open':'')+'><summary>Player and settings</summary><div class="stack">'+(prefs.mode==='watch'?'':profileCard().replace('<details class="card" id="pfCard"','<details class="sub" id="pfCard"'))+settingsCard().replace('<details class="card" id="setCard"','<details class="sub" id="setCard"')+'</div></details>';
+ else h+=oppPick('wOpp',prefs.wOpp,'wLvl',prefs.wLvl,'White')+oppPick('bOpp',prefs.bOpp,'bLvl',prefs.bLvl,'Black')+optsCard(false,false);
+ if(prefs.mode!=='online')h+='<button class="btn pri startbtn" data-act="start">'+(prefs.mode==='watch'?'Start watching':'Start game')+'</button>';h+=passLink(prefs.mode)+'</div>'+'<details class="card" id="menuCard"'+(menuOpen||HS.msg?' open':'')+'><summary>Player and settings'+(HS.me?' <span class="muted" style="font-weight:500;margin-left:auto;margin-right:8px">'+esc(HS.me.nick)+' · '+hsRating(HS.me)+'</span>':'')+'</summary><div class="stack">'+hsCard().replace('<details class="opts" id="hsCardD"','<details class="sub" id="hsCardD"')+(prefs.mode==='watch'?'':profileCard().replace('<details class="card" id="pfCard"','<details class="sub" id="pfCard"'))+settingsCard().replace('<details class="card" id="setCard"','<details class="sub" id="setCard"')+'</div></details>';
  side.innerHTML=h}
 function rdot(k){const R=RATE[k];return R?'<span class="dot" style="background:'+R.col+'" title="'+R.label+'">'+R.sym+'</span>':''}
 function renderGame(){
@@ -1317,7 +1323,7 @@ function playAct(a,ds){
  if(a.slice(0,2)==='rv'||a==='review'){reviewAct(a,ds||{});return}
  if(a.slice(0,2)==='pf'){pfAct(a);return}
  if(a.slice(0,2)==='ol'||a.slice(0,2)==='hs'){olAct(a);return}
- if(a==='start'){const P0=curPF();const cfg={pid:P0.id,player:P0.name,mode:prefs.mode,opp:prefs.opp,level:prefs.level,human:prefs.color==='r'?(Math.random()<.5?'w':'b'):prefs.color,time:prefs.time,p1:prefs.p1,p2:prefs.p2,wOpp:prefs.wOpp,wLvl:prefs.wLvl,bOpp:prefs.bOpp,bLvl:prefs.bLvl};store.del('game');startGame(cfg);return}
+ if(a==='start'){const P0=curPF();const cfg={pid:P0.id,player:olName(),mode:prefs.mode,opp:prefs.opp,level:prefs.level,human:prefs.color==='r'?(Math.random()<.5?'w':'b'):prefs.color,time:prefs.time,p1:prefs.p1,p2:prefs.p2,wOpp:prefs.wOpp,wLvl:prefs.wLvl,bOpp:prefs.bOpp,bLvl:prefs.bLvl};store.del('game');startGame(cfg);return}
  if(a==='resume'){const s=store.get('game',null);if(s)startGame(s.cfg,s);return}
  if(a==='discard'){store.del('game');renderPlay();return}
  if(a==='setup'){if(!GM.over&&GM.list.length&&mode!=='watch')saveGame();GM.token++;stopClock();GM.phase='setup';GM.busy=false;$('#over').hidden=true;ui.marks=[];renderPlay();return}
@@ -1573,7 +1579,7 @@ function coAct(a,ds){
   if(a==='cclink'&&!/^[A-Za-z0-9_-]{3,25}$/.test(user)){CO.msg='Type your chess.com username: 3 to 25 letters, numbers, - or _.';coRender();return}
   CO.busy=true;CO.msg=null;coRender();hsAuthAsk(a==='ccsync'?{t:'p-ccsync'}:{t:'p-cc',user:user}).then(m=>{CO.busy=false;if(m&&m.t==='p-coach')coSet(m);else CO.msg=m&&m.why==='ccuser'?'That does not look like a chess.com username.':coErr(m);coRender();coPoll()})}}
 function coReplay(i){const b=CO.data&&CO.data.bl&&CO.data.bl[i];if(!b||typeof b.fen!=='string')return;let ok=false;try{ok=new Chess().load(b.fen)}catch(e){}if(!ok)return;coClose();
- const P0=curPF(),cfg={pid:P0.id,player:P0.name,mode:'cpu',opp:prefs.opp,level:coLvl(),human:b.fen.split(' ')[1],time:'none',p1:prefs.p1,p2:prefs.p2,fen:b.fen,replay:{played:b.played||'',best:b.best||'',src:b.src}};
+ const P0=curPF(),cfg={pid:P0.id,player:olName(),mode:'cpu',opp:prefs.opp,level:coLvl(),human:b.fen.split(' ')[1],time:'none',p1:prefs.p1,p2:prefs.p2,fen:b.fen,replay:{played:b.played||'',best:b.best||'',src:b.src}};
  store.del('game');if(view!=='play')setView('play');startGame(cfg);
  if(!cfg.replay.best)Promise.resolve(engBest(new Chess(b.fen),900)).then(m=>{if(m&&m.san)cfg.replay.best=m.san}).catch(()=>{})}
 function coAgo(t){if(!t)return'';const d=Math.round((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d<60?d+' days ago':new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
@@ -1776,9 +1782,10 @@ function olAct(a){
  if(a==='olqr'){OL.qr=!OL.qr;renderPlay();return}
  if(a==='oltext'){if(OL.S)olText(OL.S.code);return}
  if(a==='olrematch'){$('#over').hidden=true;olRematch();return}}
-function onlineSetup(){let h='<p class="muted small" style="margin:0">One phone makes a game number. The other phone joins it.</p>'+hsCard();
- h+='<div class="stack"><h3>Make a game</h3>'+optsCard(true,true)+'<button class="btn pri" data-act="olnew"'+(OL.busy||OL.auto?' disabled':'')+'>Make a game number</button></div>';
- h+='<div class="stack"><h3>Join a game</h3><div class="row" style="flex-wrap:nowrap"><input id="olCode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="2" placeholder="00" aria-label="Game number" value="'+esc(OL.lastCode||'')+'" style="letter-spacing:.2em;font-size:24px;max-width:110px;text-align:center"><button class="btn pri" data-act="oljoin"'+(OL.busy||OL.auto?' disabled':'')+'>Join game</button></div></div>';
+function onlineSetup(){const dis=OL.busy||OL.auto?' disabled':'';
+ let h='<button class="btn pri startbtn" data-act="olnew"'+dis+'>Make a game number</button>'+optsCard(true,true);
+ h+='<div class="joinrow"><span class="lbl">Or join</span><input id="olCode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="2" placeholder="00" aria-label="Game number to join" value="'+esc(OL.lastCode||'')+'" style="letter-spacing:.2em;font-size:22px;width:92px;text-align:center"><button class="btn" data-act="oljoin"'+dis+' style="flex:1">Join game</button></div>';
+ if(!HS.me&&rated())h+='<p class="lt-note" style="margin:0">Sign in under Player and settings to get a rating.</p>';
  if(OL.msg)h+='<div class="note">'+esc(OL.msg)+(OL.busy||OL.auto?'<div class="row" style="margin-top:8px"><button class="btn" data-act="olcancel">Cancel</button></div>':'')+'</div>';
  return h}
 function onlineWaitingCard(){const st=store.get('online',null);if(!st||!st.S||st.S.result)return'';const me=olSeat(st.S);if(!me)return'';
@@ -2401,8 +2408,9 @@ let pfEdit=null; // null, 'new' or 'rename'
 function profileCard(){const p=curPF(),b=BADGES[p.level-1],B=BADGES[p.best-1];
  let tip;if(p.level>=LEVELS.length)tip='Top level! Every game at Level '+LEVELS.length+' still counts toward your rating.';else if(p.winStreak>0)tip=p.winStreak+' '+(p.winStreak===1?'win':'wins')+' in a row. '+(PROGRESS.winStreak-p.winStreak)+' more to move up a level.';
  else tip='Win '+PROGRESS.winStreak+' in a row against the computer at Level '+p.level+' or higher, or win a full game with '+PROGRESS.upAccuracy+'% accuracy, to move up.';
- let h='<details class="card" id="pfCard"'+(pfOpen||pfEdit?' open':'')+'><summary><span class="pfrow" style="flex:1;color:var(--ink);font-size:16px">'+badgeHTML(p.level)+'<span class="who"><b>'+esc(p.name)+'</b><span>Level '+p.level+' · '+b.name+' badge</span></span></span></summary><div class="stack">';
+ let h='<details class="card" id="pfCard"'+(pfOpen||pfEdit?' open':'')+'><summary><span class="pfrow" style="flex:1;color:var(--ink);font-size:16px">'+badgeHTML(p.level)+'<span class="who"><b>'+esc(HS.me?HS.me.nick:p.name)+'</b><span>Level '+p.level+' · '+b.name+' badge</span></span></span></summary><div class="stack">';
  if(PF.list.length>1)h+='<label class="f">Who is playing<select data-pf="switch">'+PF.list.map(x=>'<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>';
+ if(HS.me&&HS.me.nick!==p.name)h+='<p class="small muted" style="margin:0">You are signed in as '+esc(HS.me.nick)+', so that is your name in games. Levels and badges on this phone are kept under '+esc(p.name)+'.</p>';
  h+='<p class="small" style="margin:0">'+tip+'</p>';
  if(pfEdit)h+='<div class="row"><input type="text" id="pfName" maxlength="20" placeholder="Player name" value="'+(pfEdit==='rename'?esc(p.name):'')+'" style="flex:1"><button class="btn pri" data-act="pfsave">Save</button><button class="btn" data-act="pfcancel">Cancel</button></div>';
  else h+='<div class="row"><button class="btn" data-act="pfnew">Add a player</button><button class="btn" data-act="pfrename">Rename</button></div>';
@@ -2424,7 +2432,7 @@ function recordResult(){
  const accs=GM.list.filter(x=>x.color===hu).map(moveAcc).filter(x=>x!=null);const acc=accs.length?accs.reduce((a,b)=>a+b,0)/accs.length:0;
  const exp=1/(1+Math.pow(10,(LEVEL_RATING(L)-p.rating)/400)),old=p.rating;p.rating=Math.max(100,p.rating+PROGRESS.k*(res-exp));
  p.games++;if(res===1){p.wins++;p.winStreak=L>=p.level?p.winStreak+1:p.winStreak;p.loseStreak=0}else if(res===0){p.losses++;p.loseStreak++;p.winStreak=0}else{p.draws++}
- const out={res:res,acc:Math.round(acc),dr:Math.round(p.rating-old),name:p.name};
+ const out={res:res,acc:Math.round(acc),dr:Math.round(p.rating-old),name:olName()};
  if(res===1&&L>=p.level&&p.level<LEVELS.length&&(p.winStreak>=PROGRESS.winStreak||(acc>=PROGRESS.upAccuracy&&accs.length>=10))){p.level=Math.min(LEVELS.length,Math.max(p.level,L)+1);p.best=Math.max(p.best,p.level);p.winStreak=0;out.up=true;out.to=p.level}
  else if(res===0&&p.loseStreak>=PROGRESS.loseStreak&&L>1){out.down=true;out.to=L-1;p.loseStreak=0}
  savePF();return out}
