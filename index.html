@@ -136,6 +136,7 @@ body.learn .pbar{display:none}
 #marks{width:100%;height:100%;z-index:3}
 #pmarks{z-index:4}#fx{z-index:6}
 .mk,.fxi{position:absolute;width:12.5%;height:12.5%}
+.mk.ghost{display:grid;place-items:center;opacity:.5}.mk.ghost .pc{font-size:10.4cqw}.mk.ghost b{position:absolute;right:4%;top:2%;font:800 2.6cqw/1 Rubik,sans-serif;background:#8a4fd0;color:#fff;border-radius:50%;width:4cqw;height:4cqw;display:grid;place-items:center;opacity:1}
 .fxi{display:grid;place-items:center}
 .mk svg{position:absolute;overflow:visible}
 .mk.dunce svg{width:64%;left:18%;top:-46%}
@@ -511,6 +512,7 @@ function drawMarks(){
   else if(m.t==='fork'){const p=pos(m.sq),q=pos(m.targets[0]);const ang=Math.atan2(q.x-p.x,-(q.y-p.y))*180/Math.PI;h+=at(m.sq,'fork'+fr,ICON.fork.replace('<svg','<svg style="transform:rotate('+ang+'deg)"'))}
   else if(m.t==='pin')h+=at(m.sq,'pin'+fr,ICON.pin);
   else if(m.t==='dunce')h+=at(m.sq,'dunce'+fr,ICON.dunce);
+  else if(m.t==='ghost'){s+=arrowSVG(m.from,m.sq,'#8a4fd0',.07);h+=at(m.sq,'ghost','<span class="pc '+m.c+'">'+GL[m.p]+'︎</span><b>'+m.n+'</b>')}
   else if(m.t==='badge'){const R=RATE[m.key];h+=at(m.sq,'badge'+fr,'<span style="background:'+R.col+'">'+R.sym+'</span>')}
  }
  marksEl.innerHTML=s;pmarksEl.innerHTML=h;
@@ -548,6 +550,7 @@ function onSquare(sq){
 let drag=null,eatClick=false;
 function sqAt(x,y){const r=boardEl.getBoundingClientRect();const c=Math.floor((x-r.left)/r.width*8),w=Math.floor((y-r.top)/r.height*8);if(c<0||c>7||w<0||w>7)return null;const f=ui.flip?7-c:c,rk=ui.flip?w+1:8-w;return FILES[f]+rk}
 boardEl.addEventListener('pointerdown',e=>{
+ {const s0=e.target.closest('.sq');if(s0&&view==='play'&&GM.phase==='game'&&GM.anim&&!GM.over&&GM.cfg&&GM.cfg.mode!=='watch'){FX.tap=s0.dataset.sq;fxSkip();return}}
  const s=e.target.closest('.sq');if(!s||!ctl||!ctl.enabled())return;const sq=s.dataset.sq,p=G.get(sq);
  if(p&&ctl.can(p)){drag={sq:sq,x:e.clientX,y:e.clientY,el:null,id:e.pointerId,p:p};try{boardEl.setPointerCapture(e.pointerId)}catch(_){}}
 });
@@ -839,7 +842,7 @@ function sfAnalyze(fen,ms){if(AN.cache.has(fen))return Promise.resolve(AN.cache.
  const run=async()=>{if(AN.cache.has(fen))return AN.cache.get(fen);if(!(await sfBoot())||!SF.w)return null;const w=SF.w,c=new Chess(fen),vm=c.moves({verbose:true});if(!vm.length)return null;
   const lines={};let t0=performance.now();
   SF.info=l=>{if(l.indexOf('info ')!==0||l.indexOf(' pv ')<0||l.indexOf(' lowerbound')>=0||l.indexOf(' upperbound')>=0)return;const k=(l.match(/ multipv (\d+)/)||[0,'1'])[1],sc=l.match(/ score (cp|mate) (-?\d+)/),mv=l.match(/ pv (\S+)/),dp=l.match(/ depth (\d+)/);
-   if(!sc||!mv)return;const n=+sc[2],v=sc[1]==='cp'?n:(n>0?99000-n:-99000-n);lines[k]={u:mv[1],v:v,d:dp?+dp[1]:0}};
+   if(!sc||!mv)return;const n=+sc[2],v=sc[1]==='cp'?n:(n>0?99000-n:-99000-n);lines[k]={u:mv[1],v:v,d:dp?+dp[1]:0,pv:(l.split(' pv ')[1]||'').trim().split(/\s+/).slice(0,6)}};
   w.postMessage('setoption name UCI_LimitStrength value false');w.postMessage('setoption name MultiPV value '+Math.min(AN.pv,vm.length));w.postMessage('position fen '+fen);
   const l=await new Promise(r=>{SF.wait={re:/^bestmove/,f:r};w.postMessage('go movetime '+(ms||AN.ms));
    setTimeout(()=>{if(SF.wait&&SF.wait.f===r){w.postMessage('stop');setTimeout(()=>{if(SF.wait&&SF.wait.f===r){SF.wait=null;r(null)}},2000)}},(ms||AN.ms)+5000)});
@@ -847,7 +850,7 @@ function sfAnalyze(fen,ms){if(AN.cache.has(fen))return Promise.resolve(AN.cache.
   // a slow phone: think a little less next time
   const took=performance.now()-t0;if(took>(ms||AN.ms)*2.5)AN.ms=Math.max(250,AN.ms-100);
   if(!l)return null;const out=[];for(const k of Object.keys(lines)){const x=lines[k],m=vm.find(y=>anKey(y)===x.u||(y.from+y.to===x.u.slice(0,4)&&!y.promotion&&x.u.length===4));if(m&&!out.some(o=>anKey(o.m)===anKey(m)))out.push({m:m,score:x.v})}
-  if(!out.length)return null;out.sort((a,b)=>b.score-a.score);if(AN.cache.size>300)AN.cache.clear();AN.cache.set(fen,out);return out};
+  if(!out.length)return null;out.sort((a,b)=>b.score-a.score);out.pv=(lines['1']&&lines['1'].pv)||[];if(AN.cache.size>300)AN.cache.clear();AN.cache.set(fen,out);return out};
  const p=SF.q.then(run,run).catch(()=>null);SF.q=p.catch(()=>{});AN.pend.set(fen,p);p.finally(()=>AN.pend.delete(fen));return p}
 function sfOk(){return SF.state!=='failed'&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$|^127\.|\.test$/.test(location.hostname)}
 // Stockfish's scores where it has them; other moves keep the Hyper engine's view of how much worse they are
@@ -955,7 +958,10 @@ function rateMove(beforeFen,afterFen,m,their){
  return{key:key,why:why,best:bs,bm:{from:best.m.from,to:best.m.to,san:bs,piece:best.m.piece},bsc:best.score,psc:played}}
 
 /* ===== animations, drawn on a layer over the board ===== */
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// animation pauses: a tap on the board during a move's animation ends them all at once (FX.skip)
+const FX={skip:false,w:new Set(),tap:null};
+const wait=ms=>new Promise(r=>{if(FX.skip&&GM.anim){setTimeout(r,0);return}const o={r:r};o.t=setTimeout(()=>{FX.w.delete(o);r()},ms);FX.w.add(o)});
+function fxSkip(){FX.skip=true;for(const o of FX.w){clearTimeout(o.t);o.r()}FX.w.clear();try{fxEl.innerHTML='';document.querySelectorAll('.fxi').forEach(e=>e.remove())}catch(e){}ui.hide.clear()}
 function anim(el,kf,o){if(!el.animate)return Promise.resolve();try{return el.animate(kf,Object.assign({fill:'both'},o)).finished.catch(()=>{})}catch(e){return Promise.resolve()}}
 function fxAt(sq,inner,cls){const e=document.createElement('div');e.className='fxi '+(cls||'');const p=pos(sq);e.style.left=p.x*12.5+'%';e.style.top=p.y*12.5+'%';e.innerHTML=inner||'';fxEl.appendChild(e);return e}
 const delta=(a,b)=>{const p=pos(a),q=pos(b);return[(q.x-p.x)*100,(q.y-p.y)*100]};
@@ -1085,7 +1091,7 @@ function buildSides(cfg){
  return{w:{type:'cpu',opp:cfg.wOpp,level:cfg.wLvl},b:{type:'cpu',opp:cfg.bOpp,level:cfg.bLvl}}}
 function flipFor(cfg){return cfg?(cfg.mode==='cpu'?cfg.human==='b':cfg.mode==='online'?cfg.me==='b':(cfg.mode==='pass'&&prefs.flipEach?G.turn()==='b':false)):false}
 function gameTag(cfg){if(!cfg)return'game';return cfg.mode==='cpu'?'computer-level-'+cfg.level:cfg.mode==='watch'?'watch':cfg.mode==='online'?'online':'two-players'}
-function startGame(cfg,resume){if(!resume)stat('start',gameTag(cfg));
+function startGame(cfg,resume){FX.skip=false;FX.tap=null;if(!resume)stat('start',gameTag(cfg));
  moreOpen=false;toTop();GM.token++;memo.clear();GM.cfg=cfg;GM.sides=buildSides(cfg);GM.g=new Chess();G=GM.g;GM.list=[];GM.over=null;GM.busy=false;GM.anim=false;GM.coach=null;GM.alert=null;GM.drawOffer=null;GM.resignArm=false;GM.paused=false;GM.phase='game';GM.msg=null;GM.recorded=false;GM.progress=null;GM.botGid=null;if(!resume){cfg.helped=false;if(cfg.mode==='cpu')cfg.unrated=!rated()}
  const tc=TIMES.find(t=>t[0]===cfg.time)||TIMES[3];GM.clock=tc[2]?{w:tc[2]*1000,b:tc[2]*1000,inc:tc[3]*1000,run:null,t:0}:null;
  if(resume){for(const x of resume.list){const m=G.move(x.san);if(!m)break;GM.list.push(x)}if(GM.clock&&resume.clock){GM.clock.w=resume.clock.w;GM.clock.b=resume.clock.b;if(G.history().length)GM.clock.run=G.turn();GM.clock.t=performance.now()}
@@ -1096,9 +1102,9 @@ function startGame(cfg,resume){if(!resume)stat('start',gameTag(cfg));
  paint();renderPlay();saveGame();nextTurn()}
 function nextTurn(){
  if(GM.over||GM.phase!=='game')return;const side=GM.sides[G.turn()];
- if(side.type==='cpu'){GM.busy=true;renderPlay();const tok=GM.token;setTimeout(()=>cpuMove(tok),GM.cfg.mode==='watch'?SETTINGS.watchDelayMs:120)}
+ if(side.type==='cpu'){GM.busy=true;if(!FX.tap)FX.skip=false;renderPlay();const tok=GM.token;setTimeout(()=>cpuMove(tok),GM.cfg.mode==='watch'?SETTINGS.watchDelayMs:120)}
  else if(side.type==='remote'){GM.busy=false;GM.alert=null;renderPlay();olApply()}
- else{GM.busy=false;GM.alert=null;renderPlay();const tok=GM.token,fen=G.fen();if(sfOk())sfAnalyze(fen);
+ else{GM.busy=false;GM.alert=null;FX.skip=false;renderPlay();const tok=GM.token,fen=G.fen();if(sfOk())sfAnalyze(fen);if(FX.tap){const sq=FX.tap;FX.tap=null;paint();setTimeout(()=>{if(tok===GM.token&&G.fen()===fen)onSquare(sq)},0)}
   setTimeout(()=>{if(tok!==GM.token||G.fen()!==fen||view!=='play')return;if(prefs.alerts)GM.alert=findTactic(G);renderPlay();
    setTimeout(()=>{if(tok===GM.token&&G.fen()===fen)analyze(fen)},60)},350);if(GM.cfg.mode==='online')olApply()}}
 async function cpuMove(tok){
@@ -1821,6 +1827,15 @@ function openLesson(i,keep){lclear();const L=lessonsOf(lcat);lii=Math.max(0,Math
  else if(it.kind==='line'){if(!keep)quiz=false;ctl=lineCtl;resetLine()}
  else{ctl=drillCtl;drillReset()}}
 function lessonHead(it){const L=lessonsOf(lcat);return'<div class="card"><p class="kick">'+CAT[lcat].h+' · '+(lii+1)+' of '+L.length+(isDone(lcat,it.name)?' · <span class="ok">✓ Done</span>':'')+'</p><h2>'+esc(it.name)+(it.kind==='piece'?' <span class="muted small">'+it.p.val+'</span>':'')+'</h2>'}
+
+// Ghost mode (Learn only): faded pieces play out the best 3 moves from here, yours, the reply, then yours again
+let ghostTok=0;
+function ghostLine(fen){const out=[],c=new Chess(fen),sf=AN.cache.get(fen);
+ if(sf&&sf.pv&&sf.pv.length){for(const u of sf.pv.slice(0,3)){const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!m)break;out.push(m)}return out}
+ for(let i=0;i<3;i++){if(c.game_over())break;const r=ENG.go({fen:c.fen(),ms:250,depth:4});if(!r||!r.move)break;const m=c.move({from:r.move.from,to:r.move.to,promotion:r.move.promotion||'q'});if(!m)break;out.push(m)}return out}
+async function ghostShow(){ui.marks=ui.marks.filter(x=>x.t!=='ghost');if(!prefs.ghost||view!=='learn'||lphase!=='lesson'){return}const it=curItem();if(!it||it.kind!=='drill'||DS.busy||DS.over)return;
+ const fen=G.fen(),t=++ghostTok;if(sfOk()&&!AN.cache.has(fen))await Promise.race([sfAnalyze(fen),wait(1500)]);if(t!==ghostTok||G.fen()!==fen||!prefs.ghost||view!=='learn')return;
+ const line=ghostLine(fen);ui.marks=ui.marks.filter(x=>x.t!=='ghost');line.forEach((m,i)=>ui.marks.push({t:'ghost',from:m.from,sq:m.to,p:m.promotion||m.piece,c:m.color,n:i+1}));drawMarks()}
 function learnBar(){if(lphase!=='lesson'||!curItem())return'';const it=curItem(),last=lii>=lessonsOf(lcat).length-1,back=ab('lessons','Lessons','list',{aria:'All lessons'});let r;
  if(it.kind==='piece')r=back+ab('lprev','Previous','back',{dis:lii===0,aria:'Previous lesson'})+ab('lreset','Reset','again')+ab('lnext','Next','next',{cls:'pri',dis:last,aria:'Next lesson'});
  else if(it.kind==='line'){const n=it.line.mv.length;
@@ -1830,7 +1845,7 @@ function learnBar(){if(lphase!=='lesson'||!curItem())return'';const it=curItem()
  else{const h=G.history().length;
   if(DS.over==='mate'||DS.over==='win')r=back+ab('dreset','Again','again')+ab('lnext','Next lesson','next',{cls:'pri',dis:last});
   else if(DS.over)r=back+ab('dundo','Undo','undo',{dis:!h,cls:'pri'})+ab('dreset','Restart','again');
-  else r=back+ab('dhint','Hint','hint',{dis:DS.busy})+ab('dundo','Undo','undo',{dis:DS.busy||!h})+ab('dreset','Restart','again')}
+  else r=back+ab('dhint','Hint','hint',{dis:DS.busy})+ab('dghost',prefs.ghost?'Ghost on':'Ghost','watch',{cls:prefs.ghost?'on':'',aria:prefs.ghost?'Ghost mode is on: faded pieces show the best 3 moves. Tap to turn it off':'Ghost mode: show the best 3 moves as faded pieces'})+ab('dundo','Undo','undo',{dis:DS.busy||!h})+ab('dreset','Restart','again')}
  return'<div class="abar">'+r+'</div>'}
 function learnAct(a,d){d=d||{};
  if(a==='cat'){lcat=d.c;lii=0;renderPick();const el=document.getElementById('lList');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'});return}
@@ -2116,10 +2131,11 @@ function drillAct(a,ds){const d=curItem().d;
  if(a==='dundo'){if(DS.busy||!dWhite())return;DS.tok++;
   if(dT(d)==='grab'){G.load(DS.stack.pop());DS.n--}else{let m;do{m=G.undo()}while(m&&m.color!==dS(d))}
   DS.over=null;lmsg=null;const h=G.history({verbose:true}),lm=h[h.length-1];ui.last=lm?[lm.from,lm.to]:null;ui.hint=[];ui.sel=null;ui.targets=[];paint();renderDrill();return}
+ if(a==='dghost'){prefs.ghost=!prefs.ghost;savePrefs();renderActions();if(prefs.ghost)ghostShow();else{ui.marks=ui.marks.filter(x=>x.t!=='ghost');drawMarks()}return}
  if(a==='dhint'){if(DS.busy||DS.over)return;const r=drillHint();if(!r)return;const m=r.m;let why=r.why;
   if(dT(d)==='king'){const c=new Chess(G.fen()),a0=dArea(c);c.move({from:m.from,to:m.to,promotion:'q'});why=c.in_checkmate()?'It is checkmate!':m.piece==='p'?'Keep running. The king cannot catch the pawn.':m.piece==='k'?'Bring your king closer. It has to help with the mate.':dArea(c)<a0?'It makes the king\'s box smaller.':c.in_check()?'The check pushes the king back.':'It keeps your pieces safe while you get ready.'}
   ui.sel=null;ui.targets=[];ui.hint=[m.from,m.to];lmsg={k:'info',t:'<b>Try '+(dT(d)==='grab'?m.san.replace(/[+#]/g,''):m.san)+'.</b> '+(why||'')};paint();renderDrill()}}
-function renderDrill(){const it=curItem(),d=it.d,n=dWhite(),t=dT(d),opp=dS(d)==='w'?'Black':'White';
+function renderDrill(){if(prefs.ghost)setTimeout(ghostShow,0);const it=curItem(),d=it.d,n=dWhite(),t=dT(d),opp=dS(d)==='w'?'Black':'White';
  let h=lessonHead(it)+'<p>'+d.why+'</p><ol class="steps">'+d.tips.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
  if(t==='duel')h+='<h3 style="margin:12px 0 6px">Computer level '+duelLvl()+' of '+LEVELS.length+'</h3>'+lvlPick('duellvl',duelLvl()).replace(/data-set="duellvl"/g,'data-act="duellvl"')+'<p class="lt-note" style="margin-top:6px">Picking a level starts the game again.</p>';
  if(t==='plan')h+='<ul class="check">'+dItems().map(x=>'<li class="'+(x.ok?'ok':'')+'"><span aria-hidden="true">'+(x.ok?'✓':'○')+'</span>'+x.t+(x.ok?'<span class="sr"> (done)</span>':'')+'</li>').join('')+'</ul>';
