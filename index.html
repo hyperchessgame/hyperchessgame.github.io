@@ -2539,6 +2539,8 @@ function statsInit(){if(CHANNEL==='main'||!window.fetch||!/^https?:$/.test(locat
 /* ===== start up ===== */
 if(OL_INVITE){prefs.mode='online';OL.lastCode=OL_INVITE}else if(!store.get('game',null))prefs.mode='online';
 hsUseNick(false);
+// refresh this player's profile (rating, Stats access) and coach notes shortly after the page opens
+if(HS.token)setTimeout(()=>hsAuthAsk({t:'p-getcoach'}).then(m=>{if(m&&m.t==='p-coach')coSet(m);if(view==='play'&&GM.phase!=='game')renderPlay()}),3000);
 ctl=playCtl;G=GM.g;paint();renderPlay();
 const ld=$('#load');ld.classList.add('ready');$('#loadMsg').textContent='Pick sound or quiet. You can change it any time at the top.';
 function enter(sound){prefs.sound=sound;savePrefs();sndIcon();if(sound){audio();SND.chime()}ld.classList.add('gone');setTimeout(()=>ld.hidden=true,450);if(OL_INVITE&&!OL.S&&!OL.busy){prefs.mode='online';setView('play');renderPlay();olJoin(OL_INVITE)}}
