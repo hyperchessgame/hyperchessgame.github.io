@@ -890,7 +890,7 @@ const posKey=f=>f.split(' ').slice(0,4).join(' ');
 function repKey(c){const f=c.fen().split(' ');let ep=f[3];if(ep!=='-'&&!c.moves({verbose:true}).some(m=>m.flags.indexOf('e')>=0))ep='-';return f[0]+' '+f[1]+' '+f[2]+' '+ep}
 const repMemo={key:'',n:1};
 function repCount(g){g=g||G;const h=g.history({verbose:true}),sig=h.length+':'+h.map(m=>m.san).join(' ');if(repMemo.key===sig)return repMemo.n;
- const c=new Chess(),cnt={};let k=repKey(c);cnt[k]=1;for(const m of h){c.move({from:m.from,to:m.to,promotion:m.promotion});k=repKey(c);cnt[k]=(cnt[k]||0)+1}
+ const c=new Chess(h.length?posHistory(g)[0]:g.fen()),cnt={};let k=repKey(c);cnt[k]=1;for(const m of h){c.move({from:m.from,to:m.to,promotion:m.promotion});k=repKey(c);cnt[k]=(cnt[k]||0)+1}
  repMemo.key=sig;repMemo.n=cnt[k];return cnt[k]}
  // Dylan sometimes plays a wild but not losing move, at every level
 function erraticMove(g,opp){const o=OPPONENTS[opp];if(!o||o.kind!=='Erratic'||Math.random()>.14||g.history().length<4)return null;const sc=ENG.scoreAll({fen:g.fen(),depth:2});if(sc.length<3)return null;
